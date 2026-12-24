@@ -2,15 +2,6 @@
 
 const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '责任分派'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
 const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
-const FOCUS = {
-  PENDING_REVIEW: { need: '确认需求是否合理、是否具备实施条件', req: '驳回必须填写原因；通过后自动生成责任分派任务', next: '责任分派' },
-  PENDING_ASSIGN: { need: '指定责任部门、整改负责人与计划完成时间', req: '必须明确负责人与计划完成时间', next: '待接单' },
-  PENDING_ACCEPT: { need: '确认接单并启动整改', req: '按计划完成时间推进，逾期将进入超期预警', next: '整改处理' },
-  IN_PROGRESS: { need: '完成整改并提交整改结果', req: '需填写整改内容与实际完成情况，可上传附件', next: '复测验证' },
-  REWORK: { need: '按复测意见重新整改后再次提交', req: '需针对不通过原因逐项说明并补充附件', next: '复测验证' },
-  PENDING_VERIFY: { need: '验证整改结果是否符合需求', req: '不通过必须填写原因，并退回整改', next: '关闭归档' },
-};
-const DO_LABEL = { PENDING_REVIEW: '审核需求', PENDING_ASSIGN: '责任分派', PENDING_ACCEPT: '确认接单', IN_PROGRESS: '提交整改', REWORK: '提交整改', PENDING_VERIFY: '复测验证' };
 
 function nodeMeta(r, key) {
   const cur = CURKEY[r.status] || (r.status === 'DRAFT' ? 'submit' : null);
@@ -33,10 +24,6 @@ function viewDetail() {
   const isHandler = !!(t && t.handler === me);
   const isApplicant = r.applicant === me;
   const d = dueInfo(r.due);
-  const doKey = r.status === 'REWORK' ? 'PENDING_VERIFY' : r.status;
-  const f = FOCUS[r.status];
-  const owner = t ? t.handler : (r.status === 'COMPLETED' ? null : (r.fixerId || null));
-  const last = logsOf(r).slice(-1)[0];
   const rated = !!(r.rating);
 
   /* 整改 / 复测 / 归档结果 */
@@ -49,30 +36,6 @@ function viewDetail() {
         <div><small>${r.completedAt ? '归档时间' : '计划完成'}</small><b style="font-size:11.5px">${r.completedAt ? md(r.completedAt) : (r.due ? md(r.due) : '—')}</b></div>
       </div>
     </section>` : '';
-
-  /* 处理重点 / 当前进度 */
-  let focus = '';
-  if (isHandler && f) {
-    focus = `<section class="focus">
-      <div class="focus-h">${ic('flow')}<b>处理重点</b><em>${t.node}</em></div>
-      <div class="frow2"><small>当前节点</small><p>${t.node} · ${nameOf(t.handler)}</p></div>
-      <div class="frow2"><small>需要完成</small><p>${f.need}</p></div>
-      <div class="frow2"><small>处理要求</small><p>${f.req}</p></div>
-      <div class="frow2"><small>下一步</small><p>${f.next}</p></div>
-      <button class="btn btn-primary btn-block" data-act="do" data-do="${actDo(r.status)}" data-id="${r.id}">${DO_LABEL[r.status] || '立即处理'}</button>
-    </section>`;
-  } else {
-    const recent = last ? `${last.act}${last.res ? ' · ' + last.res : ''}` : '暂无处理记录';
-    focus = `<section class="focus">
-      <div class="focus-h">${ic('clock')}<b>${isApplicant ? '申请进度' : '当前进展'}</b><em>${ST[r.status].label}</em></div>
-      <div class="frow2"><small>当前环节</small><p>${t ? t.node : ST[r.status].label}</p></div>
-      <div class="frow2"><small>当前处理人</small><p>${owner ? `${nameOf(owner)} · ${P[owner] ? P[owner].dept : ''}` : '—'}</p></div>
-      <div class="frow2"><small>计划完成</small><p>${r.due ? `${r.due}${d ? `（${d.label}）` : ''}` : '—'}</p></div>
-      <div class="frow2"><small>最近进展</small><p>${esc(recent)}</p></div>
-      ${d && d.state === 'over' ? `<div class="frow2"><small></small><p class="red" style="font-size:11px">${ic('alert')} 当前任务已超期，可联系处理人跟进</p></div>` : ''}
-      ${r.status === 'REJECTED' ? `<div class="frow2"><small>驳回原因</small><p class="red">${esc(r.notes.review || '')}</p></div>` : ''}
-    </section>`;
-  }
 
   const showReadonly = !isHandler && !isApplicant;
   return `<div class="screen">
@@ -94,7 +57,12 @@ function viewDetail() {
       </section>
 
       <div style="display:flex;flex-direction:column;gap:9px">
-        ${focus}
+        <section class="sect">
+          <div class="sect-h"><b>需求内容</b><span>${r.files.length ? r.files.length + ' 个附件' : '无附件'}</span></div>
+          <div class="desc ${S.expanded ? '' : 'clamp'}">${esc(r.desc || '暂无需求描述')}</div>
+          ${(r.desc || '').length > 62 ? `<button class="more-btn" data-act="toggleDesc">${S.expanded ? '收起' : '展开全部'}${ic('down')}</button>` : ''}
+          ${r.files.length ? `<div class="att">${r.files.map(x => `<span>${ic('clip')}${esc(x.name)}<em>${x.size}</em></span>`).join('')}</div>` : ''}
+        </section>
 
         <section class="sect">
           <div class="sect-h"><b>申请信息</b><span>申请人自动带出</span></div>
@@ -108,13 +76,6 @@ function viewDetail() {
             <div><small>责任部门</small><b>${esc(r.assignDept || '待分派')}</b></div>
             <div><small>联系方式</small><b>138****6621</b></div>
           </div>
-        </section>
-
-        <section class="sect">
-          <div class="sect-h"><b>需求内容</b><span>${r.files.length ? r.files.length + ' 个附件' : '无附件'}</span></div>
-          <div class="desc ${S.expanded ? '' : 'clamp'}">${esc(r.desc || '暂无需求描述')}</div>
-          ${(r.desc || '').length > 62 ? `<button class="more-btn" data-act="toggleDesc">${S.expanded ? '收起' : '展开全部'}${ic('down')}</button>` : ''}
-          ${r.files.length ? `<div class="att">${r.files.map(x => `<span>${ic('clip')}${esc(x.name)}<em>${x.size}</em></span>`).join('')}</div>` : ''}
         </section>
 
         <section class="sect">

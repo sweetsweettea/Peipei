@@ -75,18 +75,8 @@ function viewModule() {
 
 /* ---------- 新建申请 ---------- */
 function viewNew() {
-  const f = S.new, e = f.err || {}, me = P[S.identity];
+  const f = S.new, e = f.err || {};
   return `<div class="form">
-    <div class="fsec">
-      <div class="fsec-h"><b>申请类型</b><span>选择后自动匹配字段</span></div>
-      <div class="types">
-        ${Object.entries(TYPES).map(([name, t]) => `<button class="type ${f.type === name ? 'on' : ''}" data-act="type" data-val="${name}">
-          <i>${ic(t.ic)}</i><span><b>${name}</b><small>${t.desc}</small></span>
-        </button>`).join('')}
-      </div>
-      ${e.type ? '<p class="err">请选择申请类型</p>' : ''}
-    </div>
-
     <div class="fsec">
       <div class="fsec-h"><b>基本信息</b><span>带 * 为必填</span></div>
       <div class="frows">
@@ -101,10 +91,6 @@ function viewNew() {
             ${SYSTEMS.map(s => `<option ${f.system === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
         </div>
-        <div class="frow">
-          <label>申请部门</label>
-          <div class="ro">${me.dept}<em>自动</em></div>
-        </div>
         <div class="frow" style="align-items:flex-start;padding-top:8px;padding-bottom:8px">
           <label style="padding-top:5px">紧急程度<i>*</i></label>
           <div class="seg plain" style="flex:1">
@@ -114,10 +100,6 @@ function viewNew() {
         <div class="frow">
           <label>期望完成</label>
           <input type="date" data-field="expect" value="${esc(f.expect)}" min="2026-12-25"/>
-        </div>
-        <div class="frow">
-          <label>联系方式</label>
-          <div class="ro">138****6621<em>自动</em></div>
         </div>
       </div>
       <p class="tip">紧急程度仅用于任务优先级排序，不直接决定审批权限。</p>

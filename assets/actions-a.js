@@ -39,8 +39,6 @@ document.addEventListener('click', e => {
       toast(`已切换为 ${P[id].name} · ${P[id].roles.join('/')}`); return;
 
     /* 新建申请 */
-    case 'type':
-      S.new.type = val; delete S.new.err.type; render(); return;
     case 'priority':
       S.new.priority = val; render(); return;
     case 'hint': {
@@ -232,21 +230,20 @@ function saveDraft() {
 
 function submitNew() {
   const f = S.new, err = {};
-  if (!f.type) err.type = 1;
   if (!f.title.trim()) err.title = 1;
   if (!f.system) err.system = 1;
   if (!f.desc.trim()) err.desc = 1;
   S.new.err = err;
   if (Object.keys(err).length) {
     render();
-    toast(Object.keys(err).length > 1 ? '请完善必填信息后提交' : '请完善必填信息后提交');
+    toast('请完善必填信息后提交');
     return;
   }
   const reviewer = S.identity === 'guolili' ? 'zhangwei' : 'guolili';
   let r = S.editing ? requests.find(x => x.id === S.editing) : null;
   if (r) {
     Object.assign(r, {
-      type: f.type, system: f.system, title: f.title.trim(), priority: f.priority,
+      type: f.type || '其他需求', system: f.system, title: f.title.trim(), priority: f.priority,
       desc: f.desc.trim(), expect: f.expect, dept: r.dept || P[S.identity].dept,
       files: f.files.map(x => ({ name: x.name, size: x.size })),
       status: 'PENDING_REVIEW', reviewerId: reviewer, due: dueIn(48), updated: NOW_S,
@@ -255,7 +252,7 @@ function submitNew() {
   } else {
     r = {
       id: newId('r'), no: 'XQ20261225' + String(++SEQ).padStart(3, '0'),
-      type: f.type, system: f.system, title: f.title.trim(), dept: P[S.identity].dept,
+      type: f.type || '其他需求', system: f.system, title: f.title.trim(), dept: P[S.identity].dept,
       applicant: S.identity, priority: f.priority, desc: f.desc.trim(),
       expect: f.expect, files: f.files.map(x => ({ name: x.name, size: x.size })),
       status: 'PENDING_REVIEW', reviewerId: reviewer, dispatcherId: 'maqinghai', verifierId: 'cuiyiqi',
