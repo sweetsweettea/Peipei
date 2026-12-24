@@ -477,3 +477,15 @@ body.lock{overflow:hidden}
 .stars button.on{color:#e8a33d}
 .sfrow .cf > input[type=date]{padding-right:2px}
 .sfrow .cf > select{padding-right:16px}
+
+/* 防止移动端点按/聚焦时页面缩放 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+button,a,input,select,textarea,label{touch-action:manipulation}
+@media(max-width:480px){
+  input,select,textarea{font-size:16px !important}
+  .search input{font-size:16px}
+}
+/* 流程时间靠右 */
+.tl-time{margin-left:auto;font-size:10px;color:var(--faint);flex:none}
+input[type=date]{text-align:right}
+input[type=date]::-webkit-datetime-edit{text-align:right}

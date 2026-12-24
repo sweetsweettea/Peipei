@@ -117,7 +117,6 @@ function submitRectify(id) {
 /* ---------- 复测 ---------- */
 function sheetVerify(r, preset) {
   S.seg.verify = preset;
-  S.sheetFiles = [];
   openSheet('复测验证', `<div class="sform">
       <div class="sfrow"><label>复测结果<i>*</i></label><div class="cf">
         <div class="seg">
@@ -126,11 +125,6 @@ function sheetVerify(r, preset) {
         </div>
       </div></div>
       <div class="sfrow"><label>验证意见</label><div class="cf"><textarea id="mNote" rows="3" placeholder="${preset === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）'}"></textarea></div></div>
-      <div class="sfrow"><label>验证附件</label><div class="cf">
-        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
-        <input type="file" id="pick2" multiple style="display:none"/>
-        <div class="files" id="sheetFiles"></div>
-      </div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}">提交复测</button>`);
 }
 function submitVerify(id) {

@@ -58,13 +58,6 @@ function viewDetail() {
 
       <div style="display:flex;flex-direction:column;gap:9px">
         <section class="sect">
-          <div class="sect-h"><b>需求内容</b><span>${r.files.length ? r.files.length + ' 个附件' : '无附件'}</span></div>
-          <div class="desc ${S.expanded ? '' : 'clamp'}">${esc(r.desc || '暂无需求描述')}</div>
-          ${(r.desc || '').length > 62 ? `<button class="more-btn" data-act="toggleDesc">${S.expanded ? '收起' : '展开全部'}${ic('down')}</button>` : ''}
-          ${r.files.length ? `<div class="att">${r.files.map(x => `<span>${ic('clip')}${esc(x.name)}<em>${x.size}</em></span>`).join('')}</div>` : ''}
-        </section>
-
-        <section class="sect">
           <div class="sect-h"><b>申请信息</b><span>申请人自动带出</span></div>
           <div class="kv">
             <div><small>申请人</small><b>${nameOf(r.applicant)} · ${esc(r.dept)}</b></div>
@@ -79,14 +72,21 @@ function viewDetail() {
         </section>
 
         <section class="sect">
+          <div class="sect-h"><b>需求内容</b><span>${r.files.length ? r.files.length + ' 个附件' : '无附件'}</span></div>
+          <div class="desc ${S.expanded ? '' : 'clamp'}">${esc(r.desc || '暂无需求描述')}</div>
+          ${(r.desc || '').length > 62 ? `<button class="more-btn" data-act="toggleDesc">${S.expanded ? '收起' : '展开全部'}${ic('down')}</button>` : ''}
+          ${r.files.length ? `<div class="att">${r.files.map(x => `<span>${ic('clip')}${esc(x.name)}<em>${x.size}</em></span>`).join('')}</div>` : ''}
+        </section>
+
+        <section class="sect">
           <div class="sect-h"><b>流程进度</b><span>需求提交 → 关闭归档</span></div>
           <div class="timeline">
             ${NODES.map(([key, label]) => {
               const m = nodeMeta(r, key);
               const tag = m.state === 'done' ? (key === 'submit' ? '已提交' : '已完成') : m.state === 'current' ? '处理中' : m.state === 'fail' ? '未通过' : '待开始';
               return `<div class="tl ${m.state}">
-                <div class="tl-top"><b>${label}</b><span class="tl-tag">${tag}</span>${m.lg ? `<span class="faint" style="font-size:9.5px">${nameOf(m.lg.op)}</span>` : ''}</div>
-                <div class="tl-meta">${m.lg ? md(m.lg.at) : (m.state === 'current' ? '等待处理' : '未开始')}</div>
+                <div class="tl-top"><b>${label}</b><span class="tl-tag">${tag}</span>${m.lg ? `<span class="faint" style="font-size:9.5px">${nameOf(m.lg.op)}</span>` : ''}<span class="tl-time">${m.lg ? md(m.lg.at) : ''}</span></div>
+                ${m.lg ? '' : `<div class="tl-meta">${m.state === 'current' ? '等待处理' : '未开始'}</div>`}
                 ${m.lg && m.lg.note ? `<div class="tl-note">${esc(m.lg.note)}</div>` : ''}
               </div>`;
             }).join('')}
