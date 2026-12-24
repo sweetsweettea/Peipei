@@ -80,7 +80,6 @@ document.addEventListener('click', e => {
     case 'mstat': S.mine.stat = S.mine.stat === val ? '' : val; render(); return;
 
     /* 知识库 */
-    case 'kbcat': S.kb.cat = S.kb.cat === val ? '' : val; S.kb.q = ''; render(); return;
     case 'kbFb': {
       S.kbFb[id] = S.kbFb[id] === val ? '' : val;
       render();
@@ -93,7 +92,6 @@ document.addEventListener('click', e => {
       toast(S.kbFav[id] ? '已收藏该知识' : '已取消收藏');
       return;
     case 'kbSuggest': openSuggestSheet(id); return;
-    case 'kbPublish': openPublishSheet(); return;
 
     /* 业务操作 */
     case 'do': handleDo(el.dataset.do, id, val); return;

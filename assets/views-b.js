@@ -127,7 +127,6 @@ function mineListHtml() {
 function kbFiltered() {
   let L = knowledge.slice();
   const q = (S.kb.q || '').trim().toLowerCase();
-  if (S.kb.cat) L = L.filter(k => k.cat === S.kb.cat);
   if (q) L = L.filter(k => [k.title, k.summary, k.body.join(' '), k.steps.join(' '), k.tags.join(' '), k.cat, k.system].join(' ').toLowerCase().includes(q));
   return L;
 }
@@ -142,13 +141,7 @@ const kbItem = (k, rank) => `<article class="card kitem" data-act="kbOpen" data-
 </article>`;
 
 function viewKb() {
-  const admin = can('知识管理员');
-  return `<div class="kb-hero">
-      <span class="kic">${ic('book')}</span>
-      <div><b>信息化知识库</b><p>典型问题、解决方案与操作指南</p></div>
-      ${admin ? `<button class="btn btn-soft btn-sm" data-act="kbPublish">${ic('plus')}发布</button>` : ''}
-    </div>
-    <div class="toolbar" style="margin-top:0">
+  return `<div class="toolbar" style="margin-top:2px">
       <div class="search">${ic('search')}<input data-search="kb" value="${esc(S.kb.q)}" placeholder="请输入问题、系统名称或关键词"/></div>
     </div>
     <div id="kbArea">${kbBodyHtml()}</div>`;
@@ -157,28 +150,13 @@ function viewKb() {
 function kbBodyHtml() {
   const q = (S.kb.q || '').trim();
   const res = kbFiltered();
-  const hot = knowledge.slice().sort((a, b) => b.views - a.views).slice(0, 3);
-  const latest = knowledge.slice().sort((a, b) => dt(b.updated) - dt(a.updated)).slice(0, 5);
-  const catName = S.kb.cat;
-  return `${q ? `<div class="sec-h"><h3>搜索结果</h3><span>${res.length} 条</span></div>
-      <div class="klist">${res.length ? res.map(k => kbItem(k)).join('') :
-        `<div class="empty"><div class="eic">${ic('search')}</div><b>未找到相关内容</b><p>请更换关键词，或从下方分类中浏览</p></div>`}</div>` : ''}
-    <div class="sec-h"><h3>知识分类</h3><span>共 ${knowledge.length} 篇</span></div>
-    <div class="kcats">
-      ${KCATS.map(c => {
-        const n = knowledge.filter(k => k.cat === c.name).length;
-        return `<button class="kcat ${catName === c.name ? 'on' : ''}" data-act="kbcat" data-val="${c.name}">
-          <i>${ic(c.ic)}</i><span style="min-width:0"><b>${c.name}</b><small>${n} 篇</small></span>
-        </button>`;
-      }).join('')}
-    </div>
-    ${catName ? `<div class="sec-h"><h3>${esc(catName)}</h3><button data-act="kbcat" data-val="">查看全部${ic('chev')}</button></div>
-      <div class="klist">${knowledge.filter(k => k.cat === catName).map(k => kbItem(k)).join('')}</div>`
-      : (q ? '' : `
-      <div class="sec-h"><h3>热门知识</h3><span>按浏览次数</span></div>
-      <div class="klist">${hot.map((k, i) => kbItem(k, i + 1)).join('')}</div>
-      <div class="sec-h"><h3>最新更新</h3><span>按更新时间</span></div>
-      <div class="klist">${latest.map(k => kbItem(k)).join('')}</div>`)}`;
+  if (!q) {
+    return `<div class="empty" style="padding-top:46px"><div class="eic">${ic('search')}</div><b>输入关键词搜索知识</b>
+      <p>支持标题、正文、标签与系统名称搜索</p></div>`;
+  }
+  return `<div class="sec-h"><h3>搜索结果</h3><span>${res.length} 条</span></div>
+    <div class="klist">${res.length ? res.map(k => kbItem(k)).join('') :
+      `<div class="empty"><div class="eic">${ic('search')}</div><b>未找到相关内容</b><p>请更换关键词后重试</p></div>`}</div>`;
 }
 
 function viewKbDetail() {

@@ -25,7 +25,7 @@ const S = {
   expanded: false,
   todo: { q: '', quick: null, type: '', pri: '', over: false, range: '' },
   mine: { q: '', stat: '' },
-  kb: { cat: '', q: '' },
+  kb: { q: '' },
   kbFb: {},
   kbFav: {},
   seg: { review: 'pass', verify: 'pass' },
