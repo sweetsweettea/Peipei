@@ -277,6 +277,9 @@ const knowledge = [
     files:[{name:'设备OEE口径.docx', size:'92KB'}]
   },
 ];
+/* 知识发布状态：仅知识管理员可见非公开条目 */
+const KB_STATUS = { k7: 'reviewing', k8: 'draft' };
+knowledge.forEach(k => { k.status = KB_STATUS[k.id] || 'published'; });
 
 /* 运行时生成的实体 ID（避免同一毫秒内重复） */
 let UID = 1000;

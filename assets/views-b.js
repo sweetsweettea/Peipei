@@ -125,38 +125,51 @@ function mineListHtml() {
 
 /* ---------- 知识库 ---------- */
 function kbFiltered() {
-  let L = knowledge.slice();
+  let L = knowledge.filter(k => kbStatusOf(k) === 'published' || can('知识管理员'));
   const q = (S.kb.q || '').trim().toLowerCase();
   if (q) L = L.filter(k => [k.title, k.summary, k.body.join(' '), k.steps.join(' '), k.tags.join(' '), k.cat, k.system].join(' ').toLowerCase().includes(q));
-  return L;
+  if (S.kb.cat) L = L.filter(k => k.cat === S.kb.cat);
+  if (S.kb.status) L = L.filter(k => kbStatusOf(k) === S.kb.status);
+  return L.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
 }
 const kbItem = (k, rank) => `<article class="card kitem" data-act="kbOpen" data-id="${k.id}">
   <div class="rank-wrap">
     ${rank ? `<span class="rank ${rank <= 3 ? 'r' + rank : ''}">${rank}</span>` : ''}
     <div>
       <div class="krow"><h4>${esc(k.title)}</h4><span class="kviews">${ic('eye')}${k.views}</span></div>
-      <div class="kmeta"><span class="tag t-blue">${esc(k.cat)}</span><span>${esc(k.system)}</span><span>${mdDay(k.updated)} 更新</span></div>
+      <div class="kmeta">
+        <span class="tag t-blue">${esc(k.cat)}</span>
+        <span class="tag t-gray">${esc(k.system)}</span>
+        ${kbStatusOf(k) === 'published' ? '' : `<span class="tag ${kbStatusOf(k) === 'reviewing' ? 't-amber' : 't-gray'}">${KB_LABEL[kbStatusOf(k)]}</span>`}
+        ${mdDay(k.updated)} 更新
+      </div>
     </div>
   </div>
 </article>`;
 
 function viewKb() {
+  const flt = S.kb.cat || S.kb.status;
   return `<div class="toolbar" style="margin-top:2px">
       <div class="search">${ic('search')}<input data-search="kb" value="${esc(S.kb.q)}" placeholder="请输入问题、系统名称或关键词"/></div>
+      <button class="filter-btn ${flt ? 'on' : ''}" data-act="kbFilter">${ic('filter')}${flt ? '<i class="filter-dot"></i>' : ''}</button>
     </div>
+    ${flt ? `<div class="filter-sum">
+      ${S.kb.cat ? `<span class="fsum">${esc(S.kb.cat)}</span>` : ''}
+      ${S.kb.status ? `<span class="fsum">${KB_LABEL[S.kb.status]}</span>` : ''}
+      <button class="fsum" data-act="clearKbFilter" style="background:#f2f5fa;color:#727c8f">清除</button>
+    </div>` : ''}
     <div id="kbArea">${kbBodyHtml()}</div>`;
 }
 
 function kbBodyHtml() {
   const q = (S.kb.q || '').trim();
   const res = kbFiltered();
-  if (!q) {
-    return `<div class="empty" style="padding-top:46px"><div class="eic">${ic('search')}</div><b>输入关键词搜索知识</b>
-      <p>支持标题、正文、标签与系统名称搜索</p></div>`;
+  const head = `<div class="sec-h"><h3>${q ? '搜索结果' : '知识列表'}</h3><span>${res.length} 条</span></div>`;
+  if (!res.length) {
+    return head + (q ? `<div class="empty"><div class="eic">${ic('search')}</div><b>未找到相关内容</b><p>请更换关键词或调整筛选条件</p></div>`
+      : `<div class="empty"><div class="eic">${ic('book')}</div><b>暂无知识内容</b><p>可调整筛选条件后重试</p></div>`);
   }
-  return `<div class="sec-h"><h3>搜索结果</h3><span>${res.length} 条</span></div>
-    <div class="klist">${res.length ? res.map(k => kbItem(k)).join('') :
-      `<div class="empty"><div class="eic">${ic('search')}</div><b>未找到相关内容</b><p>请更换关键词后重试</p></div>`}</div>`;
+  return head + `<div class="klist">${res.map(k => kbItem(k)).join('')}</div>`;
 }
 
 function viewKbDetail() {

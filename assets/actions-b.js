@@ -64,7 +64,7 @@ function sheetAssign(r) {
   openSheet('责任分派', `<div class="sform">
       <div class="sfrow"><label>责任部门<i>*</i></label><div class="cf"><select id="mDept">${DEPTS.map(d => `<option ${r.assignDept === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
       <div class="sfrow"><label>整改负责人<i>*</i></label><div class="cf"><select id="mFixer">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select></div></div>
-      <div class="sfrow"><label>计划完成<i>*</i></label><div class="cf"><input type="date" id="mPlan" value="2026-12-28" min="2026-12-25"/></div></div>
+      <div class="sfrow"><label>计划完成<i>*</i></label><div class="cf">${dateBox('mPlan', '2026-12-28', 'min="2026-12-25"')}</div></div>
       <div class="sfrow"><label>分派说明</label><div class="cf"><textarea id="mNote" rows="2" placeholder="说明分派依据与整改要求"></textarea></div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分派</button>`);
 }
@@ -93,7 +93,7 @@ function sheetRectify(r) {
   openSheet('提交整改', `<div class="sform">
       <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
       <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
-      <div class="sfrow"><label>完成时间</label><div class="cf"><input type="date" id="mDone" value="2026-12-25"/></div></div>
+      <div class="sfrow"><label>完成时间</label><div class="cf">${dateBox('mDone', '2026-12-25')}</div></div>
       <div class="sfrow"><label>整改附件</label><div class="cf">
         <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
         <input type="file" id="pick2" multiple style="display:none"/>
@@ -145,7 +145,7 @@ function submitVerify(id) {
 /* ---------- 延期 ---------- */
 function sheetDelay(r) {
   openSheet('申请延期', `<div class="sform">
-      <div class="sfrow"><label>延期至<i>*</i></label><div class="cf"><input type="date" id="mPlan" value="2026-12-30" min="2026-12-26"/></div></div>
+      <div class="sfrow"><label>延期至<i>*</i></label><div class="cf">${dateBox('mPlan', '2026-12-30', 'min="2026-12-26"')}</div></div>
       <div class="sfrow"><label>延期原因<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明延期原因与补偿措施"></textarea></div></div>
       <div class="sfrow"><label>记录</label><div class="cf"><div class="note">延期记录将写入流程记录</div></div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDelay" data-id="${r.id}">提交延期</button>`);

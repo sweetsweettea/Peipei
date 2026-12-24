@@ -1,4 +1,8 @@
 /* ============ 工具、状态与通用组件 ============ */
+/* iOS 聚焦输入框会强制放大页面，仅在该环境使用 16px 输入字号规避 */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.documentElement.classList.add('ios');
+}
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,6 +15,17 @@ const md = s => s.slice(5, 16).replace('-', '/');
 const mdDay = s => s.slice(5, 10).replace('-', '/');
 const nameOf = id => (P[id] ? P[id].name : '系统自动');
 const can = role => (P[S.identity].roles || []).includes(role);
+const KB_LABEL = { published: '已发布', reviewing: '审核中', draft: '草稿' };
+const kbStatusOf = k => k.status || 'published';
+const cnDate = v => {
+  if (!v) return '';
+  const [y, m, d] = String(v).split('-');
+  return `${y}年${Number(m)}月${Number(d)}日`;
+};
+/* 日期选择：外层显示右对齐文本，原生选择器覆盖整行 */
+const dateBox = (id, val, extra = '') => `<div class="datebox">
+  <span class="dtext ${val ? '' : 'ph'}">${val ? cnDate(val) : '请选择'}</span>
+  <input type="date" id="${id}" value="${val || ''}" ${extra}/></div>`;
 
 /* 全局界面状态（保留各入口的搜索与筛选状态） */
 const S = {
@@ -25,7 +40,7 @@ const S = {
   expanded: false,
   todo: { q: '', quick: null, type: '', pri: '', over: false, range: '' },
   mine: { q: '', stat: '' },
-  kb: { q: '' },
+  kb: { q: '', cat: '', status: '' },
   kbFb: {},
   kbFav: {},
   seg: { review: 'pass', verify: 'pass' },

@@ -92,6 +92,12 @@ document.addEventListener('click', e => {
       toast(S.kbFav[id] ? '已收藏该知识' : '已取消收藏');
       return;
     case 'kbSuggest': openSuggestSheet(id); return;
+    case 'kbFilter': openKbFilterSheet(); return;
+    case 'clearKbFilter': S.kb.cat = ''; S.kb.status = ''; render(); return;
+    case 'kfcat': S.kb.cat = S.kb.cat === val ? '' : val; paintKbFilter(); return;
+    case 'kfstatus': S.kb.status = S.kb.status === val ? '' : val; paintKbFilter(); return;
+    case 'applyKbFilter': closeLayer(); render(); return;
+    case 'resetKbFilter': S.kb.cat = ''; S.kb.status = ''; paintKbFilter(); return;
 
     /* 业务操作 */
     case 'do': handleDo(el.dataset.do, id, val); return;
@@ -140,6 +146,13 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.type === 'date') {
+    const box = t.closest('.datebox');
+    if (box) {
+      const s = box.querySelector('.dtext');
+      if (s) { s.textContent = t.value ? cnDate(t.value) : '请选择'; s.classList.toggle('ph', !t.value); }
+    }
+  }
   if (t.dataset && t.dataset.field === 'system') { S.new.system = t.value; if (S.new.err.system) delete S.new.err.system; return; }
   if (t.id === 'filePick') {
     Array.from(t.files || []).forEach(file => {
@@ -198,6 +211,21 @@ function openFilterSheet() {
     `<button class="btn" data-act="resetFilter">重置</button><button class="btn btn-primary" data-act="applyFilter">确定</button>`);
 }
 function paintFilter() { paint('#filterBody', filterBody()); }
+
+/* ---------- 知识库筛选 ---------- */
+function kbFilterBody() {
+  const chip = (act, val, label, on) => `<button class="opt ${on ? 'on' : ''}" data-act="${act}" data-val="${val}">${label}</button>`;
+  return `<div class="fl">知识类型</div>
+    <div class="opts">${KCATS.map(c => chip('kfcat', c.name, c.name, S.kb.cat === c.name)).join('')}</div>
+    <div class="fl">发布状态</div>
+    <div class="opts">${Object.keys(KB_LABEL).map(v => chip('kfstatus', v, KB_LABEL[v], S.kb.status === v)).join('')}</div>
+    <p class="tip">普通员工仅可查看已发布知识；知识管理员可查看审核中与草稿。</p>`;
+}
+function openKbFilterSheet() {
+  openSheet('筛选知识', `<div id="kbfBody">${kbFilterBody()}</div>`,
+    `<button class="btn" data-act="resetKbFilter">重置</button><button class="btn btn-primary" data-act="applyKbFilter">确定</button>`);
+}
+function paintKbFilter() { paint('#kbfBody', kbFilterBody()); }
 
 /* ---------- 新建申请 ---------- */
 function saveDraft() {

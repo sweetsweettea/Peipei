@@ -86,20 +86,20 @@ function viewNew() {
         </div>
         <div class="frow ${e.system ? 'bad' : ''}">
           <label>所属系统<i>*</i></label>
-          <select data-field="system">
+          <select data-field="system" required>
             <option value="">请选择</option>
             ${SYSTEMS.map(s => `<option ${f.system === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
         </div>
         <div class="frow" style="align-items:flex-start;padding-top:8px;padding-bottom:8px">
           <label style="padding-top:5px">紧急程度<i>*</i></label>
-          <div class="seg plain" style="flex:1">
+          <div class="seg plain pri-opt" style="flex:1">
             ${['普通', '一般', '紧急', '非常紧急'].map(p => `<button class="${f.priority === p ? 'on' : ''}" data-act="priority" data-val="${p}">${p}</button>`).join('')}
           </div>
         </div>
         <div class="frow">
           <label>期望完成</label>
-          <input type="date" data-field="expect" value="${esc(f.expect)}" min="2026-12-25"/>
+          ${dateBox('fExpect', f.expect, 'data-field="expect" min="2026-12-25"')}
         </div>
       </div>
       <p class="tip">紧急程度仅用于任务优先级排序，不直接决定审批权限。</p>

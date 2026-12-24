@@ -204,7 +204,7 @@ body{display:flex;justify-content:center}
 .form{display:flex;flex-direction:column;gap:9px}
 .fsec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:0 2px 8px rgba(31,72,150,.04)}
 .fsec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
-.fsec-h b{font-size:12.5px;font-weight:600;color:#1c2534;display:flex;align-items:center;gap:5px}
+.fsec-h b{font-size:13px;font-weight:600;color:#1c2534;display:flex;align-items:center;gap:5px}
 .fsec-h b::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--brand)}
 .fsec-h span{font-size:10px;color:var(--faint)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -219,11 +219,11 @@ body{display:flex;justify-content:center}
 .frows{display:flex;flex-direction:column}
 .frow{display:flex;align-items:center;gap:8px;min-height:40px;border-bottom:1px solid #f1f4f9;padding:3px 0}
 .frow:last-child{border-bottom:0}
-.frow > label{width:72px;flex:none;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:2px}
+.frow > label{width:72px;flex:none;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:2px}
 .frow > label i{font-style:normal;color:var(--red);font-size:10px}
-.frow input[type=text],.frow input[type=date],.frow input[type=tel],.frow select{flex:1;min-width:0;border:0;outline:0;background:none;text-align:right;font-size:12.5px;color:#1f2937;padding:6px 0;appearance:none}
+.frow input[type=text],.frow input[type=tel],.frow select{flex:1;min-width:0;border:0;outline:0;background:none;text-align:right;font-size:13px;color:#1f2937;padding:6px 0;appearance:none}
 .frow input::placeholder{color:#b3bdcb}
-.frow .ro{flex:1;text-align:right;font-size:12.5px;color:#5a6577}
+.frow .ro{flex:1;text-align:right;font-size:13px;color:#5a6577}
 .frow .ro em{font-style:normal;font-size:9.5px;color:#a9b3c2;background:#f4f6fa;border-radius:4px;padding:1px 4px;margin-left:4px}
 .frow.bad{background:#fff8f8}
 .frow.bad > label{color:var(--red)}
@@ -234,12 +234,12 @@ body{display:flex;justify-content:center}
 .seg.plain{background:none;padding:0;gap:7px}
 .seg.plain button{height:32px;border:1px solid var(--line2);background:#fbfcfe;border-radius:8px;font-size:12px}
 .seg.plain button.on{background:#f3f8ff;border-color:#a9c8f7;color:var(--brand-ink);box-shadow:none}
-.ta{width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px;font-size:12.5px;line-height:1.55;color:#1f2937;resize:vertical;min-height:92px;outline:0;background:#fbfcfe}
+.ta{width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px;font-size:13px;line-height:1.55;color:#1f2937;resize:vertical;min-height:92px;outline:0;background:#fbfcfe}
 .ta:focus{border-color:#bcd3f8;background:#fff;box-shadow:0 0 0 3px rgba(47,111,222,.08)}
 .hints{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.hint{font-size:10px;color:#6d7a90;background:#f3f6fb;border:1px dashed #dbe3ef;border-radius:10px;padding:2px 7px}
+.hint{font-size:10.5px;color:#6d7a90;background:#f3f6fb;border:1px dashed #dbe3ef;border-radius:10px;padding:2px 7px}
 .upload{margin-top:9px}
-.up-btn{width:100%;height:40px;border:1px dashed #cfdae9;border-radius:9px;background:#fbfcfe;color:#7c8899;font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.up-btn{width:100%;height:40px;border:1px dashed #cfdae9;border-radius:9px;background:#fbfcfe;color:#7c8899;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
 .up-btn .ico{width:15px;height:15px}
 .files{margin-top:7px;display:flex;flex-direction:column;gap:5px}
 .file{display:flex;align-items:center;gap:6px;font-size:11px;color:#3c4759;background:#f7f9fd;border-radius:7px;padding:6px 8px}
@@ -413,7 +413,7 @@ body{display:flex;justify-content:center}
 .inp:focus{border-color:#bcd3f8;background:#fff;box-shadow:0 0 0 3px rgba(47,111,222,.08)}
 select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b6' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .sheet .ta{background:#fbfcfe;min-height:76px}
-.tip{font-size:10px;color:var(--faint);margin-top:5px;line-height:1.5}
+.tip{font-size:10.5px;color:var(--faint);margin-top:5px;line-height:1.5}
 .dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(310px,86vw);background:#fff;border-radius:14px;padding:16px 16px 10px;box-shadow:0 20px 50px rgba(11,18,32,.25);animation:pop .2s}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.94);opacity:.5}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .dlg h3{font-size:14px;font-weight:600;text-align:center;color:#161f2e}
@@ -481,11 +481,20 @@ body.lock{overflow:hidden}
 /* 防止移动端点按/聚焦时页面缩放 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 button,a,input,select,textarea,label{touch-action:manipulation}
-@media(max-width:480px){
-  input,select,textarea{font-size:16px !important}
-  .search input{font-size:16px}
-}
 /* 流程时间靠右 */
 .tl-time{margin-left:auto;font-size:10px;color:var(--faint);flex:none}
-input[type=date]{text-align:right}
-input[type=date]::-webkit-datetime-edit{text-align:right}
+
+/* 日期字段：文本右对齐，原生日期控件透明覆盖整行 */
+.datebox{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:30px;width:100%;flex:1;min-width:0}
+.datebox .dtext{font-size:13px;color:#1f2937;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datebox .dtext.ph{color:#b3bdcb}
+.datebox input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;appearance:none}
+.sfrow .cf .datebox .dtext{font-size:12.5px}
+/* 所属系统未选择时灰色 */
+.frow select:invalid{color:#b3bdcb}
+/* 紧急程度：更小、更圆 */
+.seg.plain.pri-opt{gap:6px;flex-wrap:nowrap}
+.seg.plain.pri-opt button{flex:0 0 auto;height:26px;padding:0 10px;border-radius:13px;font-size:11px}
+
+/* iOS 输入框字号，避免聚焦缩放 */
+html.ios input,html.ios select,html.ios textarea{font-size:16px}
