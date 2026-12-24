@@ -117,13 +117,6 @@ function viewDetail() {
   </div>`;
 }
 
-function actDo(status) {
-  return {
-    PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept',
-    IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify',
-  }[status] || '';
-}
-
 function detailBar(r, isHandler, isApplicant, rated) {
   const b = [];
   const btn = (label, cls, doName, val) => `<button class="btn ${cls}" data-act="do" data-do="${doName}" data-id="${r.id}"${val ? ` data-val="${val}"` : ''}>${label}</button>`;

@@ -30,15 +30,18 @@ function handleDo(doName, id, val) {
 /* ---------- 审核 ---------- */
 function sheetReview(r, preset) {
   S.seg.review = preset;
-  openSheet('需求审核', `
-    <div class="seg">
-      <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="review" data-val="pass">审核通过</button>
-      <button class="${preset === 'reject' ? 'on' : ''}" data-act="seg" data-group="review" data-val="reject">驳回</button>
-    </div>
-    <label class="fl">审核意见 ${preset === 'reject' ? '<i>*</i>' : ''}</label>
-    <textarea class="ta" id="mNote" rows="3" placeholder="${preset === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）'}"></textarea>
-    <p class="tip">通过后自动生成责任分派任务并通知需求管理员；驳回必须说明原因，申请人可修改后重新提交。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitReview" data-id="${r.id}">提交审核</button>`);
+  openSheet('需求审核', `<div class="sform">
+      <div class="sfrow"><label>审核结果<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="review" data-val="pass">通过</button>
+          <button class="${preset === 'reject' ? 'on' : ''}" data-act="seg" data-group="review" data-val="reject">驳回</button>
+        </div>
+      </div></div>
+      <div class="sfrow"><label>审核意见</label><div class="cf">
+        <textarea id="mNote" rows="3" placeholder="${preset === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）'}"></textarea>
+      </div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">通过后自动生成责任分派任务</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitReview" data-id="${r.id}">提交审核</button>`);
 }
 function submitReview(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -58,17 +61,12 @@ function submitReview(id) {
 
 /* ---------- 责任分派 ---------- */
 function sheetAssign(r) {
-  openSheet('责任分派', `
-    <label class="fl">责任部门 <i>*</i></label>
-    <select class="inp" id="mDept">${DEPTS.map(d => `<option ${r.assignDept === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
-    <label class="fl">整改负责人 <i>*</i></label>
-    <select class="inp" id="mFixer">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
-    <label class="fl">计划完成时间 <i>*</i></label>
-    <input class="inp" type="date" id="mPlan" value="2026-12-28" min="2026-12-25"/>
-    <label class="fl">分派说明</label>
-    <textarea class="ta" id="mNote" rows="2" placeholder="说明分派依据与整改要求"></textarea>
-    <p class="tip">分派后生成待接单任务，并通知整改负责人。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分派</button>`);
+  openSheet('责任分派', `<div class="sform">
+      <div class="sfrow"><label>责任部门<i>*</i></label><div class="cf"><select id="mDept">${DEPTS.map(d => `<option ${r.assignDept === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>整改负责人<i>*</i></label><div class="cf"><select id="mFixer">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>计划完成<i>*</i></label><div class="cf"><input type="date" id="mPlan" value="2026-12-28" min="2026-12-25"/></div></div>
+      <div class="sfrow"><label>分派说明</label><div class="cf"><textarea id="mNote" rows="2" placeholder="说明分派依据与整改要求"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分派</button>`);
 }
 function submitAssign(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -92,19 +90,16 @@ function applyAccept(id) {
 /* ---------- 整改提交 ---------- */
 function sheetRectify(r) {
   S.sheetFiles = [];
-  openSheet('提交整改', `
-    <label class="fl">整改内容 <i>*</i></label>
-    <textarea class="ta" id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea>
-    <label class="fl">实际完成情况 <i>*</i></label>
-    <textarea class="ta" id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea>
-    <label class="fl">完成时间</label>
-    <input class="inp" type="date" id="mDone" value="2026-12-25"/>
-    <label class="fl">整改附件</label>
-    <button class="up-btn" data-act="attach2">${ic('clip')}<span>添加整改附件</span></button>
-    <input type="file" id="pick2" multiple style="display:none"/>
-    <div class="files" id="sheetFiles"></div>
-    <p class="tip">提交后进入复测验证，将通知复测人员。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}">提交整改</button>`);
+  openSheet('提交整改', `<div class="sform">
+      <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
+      <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
+      <div class="sfrow"><label>完成时间</label><div class="cf"><input type="date" id="mDone" value="2026-12-25"/></div></div>
+      <div class="sfrow"><label>整改附件</label><div class="cf">
+        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+        <input type="file" id="pick2" multiple style="display:none"/>
+        <div class="files" id="sheetFiles"></div>
+      </div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}">提交整改</button>`);
 }
 function submitRectify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -123,19 +118,20 @@ function submitRectify(id) {
 function sheetVerify(r, preset) {
   S.seg.verify = preset;
   S.sheetFiles = [];
-  openSheet('复测验证', `
-    <div class="seg">
-      <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="pass">复测通过</button>
-      <button class="${preset === 'fail' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="fail">复测不通过</button>
-    </div>
-    <label class="fl">验证意见 ${preset === 'fail' ? '<i>*</i>' : ''}</label>
-    <textarea class="ta" id="mNote" rows="3" placeholder="${preset === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）'}"></textarea>
-    <label class="fl">验证附件</label>
-    <button class="up-btn" data-act="attach2">${ic('clip')}<span>添加验证附件</span></button>
-    <input type="file" id="pick2" multiple style="display:none"/>
-    <div class="files" id="sheetFiles"></div>
-    <p class="tip">通过后自动关闭归档；不通过则退回整改，并重新计算计划完成时间。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}">提交复测</button>`);
+  openSheet('复测验证', `<div class="sform">
+      <div class="sfrow"><label>复测结果<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="pass">通过</button>
+          <button class="${preset === 'fail' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="fail">不通过</button>
+        </div>
+      </div></div>
+      <div class="sfrow"><label>验证意见</label><div class="cf"><textarea id="mNote" rows="3" placeholder="${preset === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）'}"></textarea></div></div>
+      <div class="sfrow"><label>验证附件</label><div class="cf">
+        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+        <input type="file" id="pick2" multiple style="display:none"/>
+        <div class="files" id="sheetFiles"></div>
+      </div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}">提交复测</button>`);
 }
 function submitVerify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -154,13 +150,11 @@ function submitVerify(id) {
 
 /* ---------- 延期 ---------- */
 function sheetDelay(r) {
-  openSheet('申请延期', `
-    <label class="fl">延期至 <i>*</i></label>
-    <input class="inp" type="date" id="mPlan" value="2026-12-30" min="2026-12-26"/>
-    <label class="fl">延期原因 <i>*</i></label>
-    <textarea class="ta" id="mNote" rows="3" placeholder="说明延期原因与补偿措施"></textarea>
-    <p class="tip">延期记录将写入流程记录，申请人可在详情中查看。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDelay" data-id="${r.id}">提交延期</button>`);
+  openSheet('申请延期', `<div class="sform">
+      <div class="sfrow"><label>延期至<i>*</i></label><div class="cf"><input type="date" id="mPlan" value="2026-12-30" min="2026-12-26"/></div></div>
+      <div class="sfrow"><label>延期原因<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明延期原因与补偿措施"></textarea></div></div>
+      <div class="sfrow"><label>记录</label><div class="cf"><div class="note">延期记录将写入流程记录</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDelay" data-id="${r.id}">提交延期</button>`);
 }
 function submitDelay(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -189,13 +183,11 @@ function applyDelDraft(id) {
   render(); toast('草稿已删除');
 }
 function sheetResubmit(r) {
-  openSheet('修改后重新提交', `
-    <label class="fl">申请标题 <i>*</i></label>
-    <input class="inp" id="mTitle" value="${esc(r.title)}" maxlength="40"/>
-    <label class="fl">需求描述 <i>*</i></label>
-    <textarea class="ta" id="mNote" rows="4">${esc(r.desc)}</textarea>
-    <p class="tip">原驳回意见：${esc(r.notes.review || '—')}。提交后重新进入需求审核。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitResubmit" data-id="${r.id}">重新提交</button>`);
+  openSheet('修改后重新提交', `<div class="sform">
+      <div class="sfrow"><label>申请标题<i>*</i></label><div class="cf"><input type="text" id="mTitle" value="${esc(r.title)}" maxlength="40"/></div></div>
+      <div class="sfrow"><label>需求描述<i>*</i></label><div class="cf"><textarea id="mNote" rows="4">${esc(r.desc)}</textarea></div></div>
+      <div class="sfrow"><label>驳回意见</label><div class="cf"><div class="note red" style="line-height:1.6;text-align:left">${esc(r.notes.review || '—')}</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitResubmit" data-id="${r.id}">重新提交</button>`);
 }
 function submitResubmit(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -211,17 +203,12 @@ function submitResubmit(id) {
 }
 function sheetRate(r) {
   S.rateStars = 5;
-  openSheet('评价服务', `
-    <div style="text-align:center;padding:2px 0 4px">
-      <div style="font-size:12px;color:#5a6577;margin-bottom:9px">本次服务的处理效率与结果是否满意？</div>
-      <div class="seg" style="justify-content:center;background:none;padding:0;gap:6px">
-        ${[1, 2, 3, 4, 5].map(n => `<button class="star-btn on" data-act="star" data-val="${n}" style="flex:0 0 auto;width:34px;height:32px">★</button>`).join('')}
-      </div>
-    </div>
-    <label class="fl">评价内容</label>
-    <textarea class="ta" id="mNote" rows="3" placeholder="可填写服务体验与改进建议"></textarea>
-    <p class="tip">评价仅用于服务改进，不影响流程归档。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRate" data-id="${r.id}">提交评价</button>`);
+  openSheet('评价服务', `<div class="sform">
+      <div class="sfrow"><label>服务评分</label><div class="cf">
+        <div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="on" data-act="star" data-val="${n}">★</button>`).join('')}</div>
+      </div></div>
+      <div class="sfrow"><label>评价内容</label><div class="cf"><textarea id="mNote" rows="3" placeholder="可填写服务体验与改进建议"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRate" data-id="${r.id}">提交评价</button>`);
 }
 function submitRate(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -246,11 +233,10 @@ function paintSheetFiles() {
 /* ---------- 知识库 ---------- */
 function openSuggestSheet(id) {
   const k = knowledge.find(x => x.id === id);
-  openSheet('反馈建议', `
-    <label class="fl">反馈内容</label>
-    <textarea class="ta" id="mNote" rows="4" placeholder="指出内容不准确、步骤缺失或需要补充的说明"></textarea>
-    <p class="tip">反馈将提交给知识管理员（当前：马庆海）审核处理。</p>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitSuggest" data-id="${id}">提交反馈</button>`);
+  openSheet('反馈建议', `<div class="sform">
+      <div class="sfrow"><label>反馈内容</label><div class="cf"><textarea id="mNote" rows="4" placeholder="指出内容不准确、步骤缺失或需要补充的说明"></textarea></div></div>
+      <div class="sfrow"><label>处理人</label><div class="cf"><div class="note">知识管理员 马庆海</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitSuggest" data-id="${id}">提交反馈</button>`);
 }
 function submitSuggest(id) {
   const note = ($('#mNote').value || '').trim();
@@ -258,20 +244,14 @@ function submitSuggest(id) {
   closeLayer(); toast('反馈已提交，知识管理员将跟进处理');
 }
 function openPublishSheet() {
-  openSheet('发布知识', `
-    <label class="fl">知识标题 <i>*</i></label>
-    <input class="inp" id="mTitle" placeholder="例如：移动端附件预览失败的处理"/>
-    <label class="fl">知识分类 <i>*</i></label>
-    <select class="inp" id="mCat">${KCATS.map(c => `<option>${c.name}</option>`).join('')}</select>
-    <label class="fl">适用系统</label>
-    <select class="inp" id="mSystem">${SYSTEMS.map(s => `<option>${s}</option>`).join('')}</select>
-    <label class="fl">关键词标签</label>
-    <input class="inp" id="mTags" placeholder="多个标签用逗号分隔"/>
-    <label class="fl">正文内容 <i>*</i></label>
-    <textarea class="ta" id="mNote" rows="4" placeholder="问题现象、原因说明与处理结论"></textarea>
-    <label class="fl">操作步骤</label>
-    <textarea class="ta" id="mSteps" rows="3" placeholder="每行一个步骤"></textarea>
-  `, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitPublish">发布</button>`);
+  openSheet('发布知识', `<div class="sform">
+      <div class="sfrow"><label>标题<i>*</i></label><div class="cf"><input type="text" id="mTitle" placeholder="例如：移动端附件预览失败的处理"/></div></div>
+      <div class="sfrow"><label>分类<i>*</i></label><div class="cf"><select id="mCat">${KCATS.map(c => `<option>${c.name}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>适用系统</label><div class="cf"><select id="mSystem">${SYSTEMS.map(s => `<option>${s}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>标签</label><div class="cf"><input type="text" id="mTags" placeholder="多个标签用逗号分隔"/></div></div>
+      <div class="sfrow"><label>正文内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="4" placeholder="问题现象、原因说明与处理结论"></textarea></div></div>
+      <div class="sfrow"><label>操作步骤</label><div class="cf"><textarea id="mSteps" rows="3" placeholder="每行一个步骤"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitPublish">发布</button>`);
 }
 function submitPublish() {
   const title = ($('#mTitle').value || '').trim();

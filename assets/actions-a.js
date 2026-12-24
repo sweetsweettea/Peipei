@@ -107,7 +107,7 @@ document.addEventListener('click', e => {
     }
     case 'star': {
       S.rateStars = Number(val);
-      $$('.seg button[data-act="star"]').forEach(b => b.classList.toggle('on', Number(b.dataset.val) <= S.rateStars));
+      $$('button[data-act="star"]').forEach(b => b.classList.toggle('on', Number(b.dataset.val) <= S.rateStars));
       return;
     }
     case 'closeLayer': closeLayer(); return;
