@@ -24,7 +24,7 @@ const cnDate = v => {
 };
 /* 日期选择：外层显示右对齐文本，原生选择器覆盖整行 */
 const dateBox = (id, val, extra = '') => `<div class="datebox">
-  <span class="dtext ${val ? '' : 'ph'}">${val ? cnDate(val) : '请选择'}</span>
+  <span class="dtext ${val ? '' : 'ph'}">${val ? cnDate(val) : '请选择'}</span>${ic('chev', 'dchev')}
   <input type="date" id="${id}" value="${val || ''}" ${extra}/></div>`;
 
 /* 全局界面状态（保留各入口的搜索与筛选状态） */

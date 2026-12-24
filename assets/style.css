@@ -498,3 +498,10 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 
 /* iOS 输入框字号，避免聚焦缩放 */
 html.ios input,html.ios select,html.ios textarea{font-size:16px}
+/* 新建申请：字段与占位符统一字号（对齐标题占位） */
+.frow input[type=text],.frow input[type=tel],.frow select,.frow .datebox .dtext{font-size:14px}
+.ta,.ta::placeholder{font-size:14px}
+/* 紧急程度按钮靠右 */
+.seg.plain.pri-opt{justify-content:flex-end;margin-left:auto}
+/* 日期可选角标 */
+.datebox .dchev{width:12px;height:12px;color:#9aa4b6;flex:none;margin-left:3px;transform:rotate(90deg)}
