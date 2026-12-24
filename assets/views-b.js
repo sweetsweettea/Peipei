@@ -1,13 +1,10 @@
 /* ============ 视图 B：待我处理 / 我的申请 / 知识库 ============ */
 
 /* ---------- 待我处理 ---------- */
-const TODO_CATS = [['ALL', '全部'], ['PENDING_REVIEW', '待审核'], ['PENDING_ASSIGN', '待分派'], ['PENDING_ACCEPT', '待接单'], ['IN_PROGRESS', '待整改'], ['PENDING_VERIFY', '待复测']];
-
 function todoFiltered() {
   let L = todoOf(S.identity).slice();
   const q = (S.todo.q || '').trim().toLowerCase();
   if (q) L = L.filter(r => [r.title, r.no, P[r.applicant].name, r.dept, r.system].join(' ').toLowerCase().includes(q));
-  if (S.todo.cat !== 'ALL') L = L.filter(r => taskOf(r).cat === S.todo.cat);
   if (S.todo.quick === 'over') L = L.filter(r => dueBucket(r) === 'over');
   if (S.todo.quick === 'soon') L = L.filter(r => dueBucket(r) === 'soon');
   if (S.todo.type) L = L.filter(r => r.type === S.todo.type);
@@ -27,12 +24,6 @@ function viewTodo() {
       <button class="stat ${S.todo.quick === 'todo' ? 'on' : ''}" data-act="quick" data-val="todo"><b>${base.length}</b><span>待处理</span></button>
       <button class="stat ${S.todo.quick === 'soon' ? 'on amber-on' : ''}" data-act="quick" data-val="soon"><b class="amber">${soon}</b><span>即将超期</span></button>
       <button class="stat ${S.todo.quick === 'over' ? 'on red-on' : ''}" data-act="quick" data-val="over"><b class="red">${over}</b><span>已超期</span></button>
-    </div>
-    <div class="chips" style="margin-bottom:2px">
-      ${TODO_CATS.map(([k, l]) => {
-        const n = k === 'ALL' ? base.length : base.filter(r => taskOf(r).cat === k).length;
-        return `<button class="chip ${S.todo.cat === k ? 'on' : ''}" data-act="cat" data-val="${k}" ${n ? '' : 'style="opacity:.55"'}>${l}<i>${n}</i></button>`;
-      }).join('')}
     </div>
     <div class="toolbar">
       <div class="search">${ic('search')}<input data-search="todo" value="${esc(S.todo.q)}" placeholder="搜标题 / 编号 / 申请人 / 部门"/></div>
@@ -83,18 +74,6 @@ function taskCard(r) {
 }
 
 /* ---------- 我的申请 ---------- */
-const MINE_CHIPS = ['全部', '待审核', '审核未通过', '待分派', '待整改', '待复测', '已完成', '已撤回'];
-const MINE_MATCH = {
-  '全部': () => true,
-  '待审核': r => r.status === 'PENDING_REVIEW',
-  '审核未通过': r => r.status === 'REJECTED',
-  '待分派': r => r.status === 'PENDING_ASSIGN',
-  '待整改': r => ['PENDING_ACCEPT', 'IN_PROGRESS', 'REWORK'].includes(r.status),
-  '待复测': r => r.status === 'PENDING_VERIFY',
-  '已完成': r => r.status === 'COMPLETED',
-  '已撤回': r => r.status === 'WITHDRAWN',
-};
-
 function mineBase() { return requests.filter(r => r.applicant === S.identity); }
 function mineFiltered() {
   let L = mineBase().slice();
@@ -103,7 +82,6 @@ function mineFiltered() {
   if (S.mine.stat === 'review') L = L.filter(r => r.status === 'PENDING_REVIEW');
   if (S.mine.stat === 'doing') L = L.filter(r => ['PENDING_ASSIGN', 'PENDING_ACCEPT', 'IN_PROGRESS', 'REWORK', 'PENDING_VERIFY'].includes(r.status));
   if (S.mine.stat === 'done') L = L.filter(r => r.status === 'COMPLETED');
-  if (S.mine.chip !== 'ALL') L = L.filter(MINE_MATCH[S.mine.chip] || (() => true));
   return L.sort((a, b) => dt(b.updated) - dt(a.updated));
 }
 
@@ -115,9 +93,6 @@ function viewMine() {
       <button class="stat sm ${S.mine.stat === 'review' ? 'on' : ''}" data-act="mstat" data-val="review"><b class="amber">${base.filter(r => r.status === 'PENDING_REVIEW').length}</b><span>待审核</span></button>
       <button class="stat sm ${S.mine.stat === 'doing' ? 'on' : ''}" data-act="mstat" data-val="doing"><b style="color:#2f6fde">${doing}</b><span>处理中</span></button>
       <button class="stat sm ${S.mine.stat === 'done' ? 'on' : ''}" data-act="mstat" data-val="done"><b class="green">${base.filter(r => r.status === 'COMPLETED').length}</b><span>已完成</span></button>
-    </div>
-    <div class="chips mine-chips">
-      ${MINE_CHIPS.map(c => `<button class="chip ${(S.mine.chip === 'ALL' && c === '全部') || S.mine.chip === c ? 'on' : ''}" data-act="mchip" data-val="${c}">${c}</button>`).join('')}
     </div>
     <div class="toolbar">
       <div class="search">${ic('search')}<input data-search="mine" value="${esc(S.mine.q)}" placeholder="搜申请标题 / 编号 / 类型"/></div>

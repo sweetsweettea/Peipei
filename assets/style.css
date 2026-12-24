@@ -95,14 +95,7 @@ body{display:flex;justify-content:center}
 .mod-row small{font-size:10px;color:#8b97ab;max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod-row .chev{width:14px;height:14px;color:#b3bdcd;flex:none}
 
-/* ================= 模块标签栏 ================= */
-.mtabs{flex:none;display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 4px}
-.mtab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 8px;font-size:10.5px;color:#74809a;min-width:0}
-.mtab .ico{width:17px;height:17px}
-.mtab.on{color:var(--brand);font-weight:600}
-.mtab.on::after{content:"";position:absolute;left:26%;right:26%;bottom:0;height:2.5px;border-radius:2px;background:var(--brand)}
-.mtab .badge{position:absolute;top:2px;left:50%;margin-left:4px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#e04545;color:#fff;font-size:9.5px;font-weight:600;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
-
+/* ================= 通用 ================= */
 /* ================= 通用 ================= */
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(31,72,150,.04)}
 .pad{padding:11px 12px}
@@ -267,7 +260,6 @@ body{display:flex;justify-content:center}
 .stat.sm{padding:7px 8px}
 .stat.sm b{font-size:17px}
 .stat.sm span{font-size:9.5px}
-.mine-chips{margin-bottom:2px}
 .mcards{display:flex;flex-direction:column;gap:8px}
 .mcard{padding:10px 11px;text-align:left;width:100%;position:relative;overflow:hidden}
 .mcard:active{background:#fbfdff}

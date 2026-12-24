@@ -67,10 +67,8 @@ document.addEventListener('click', e => {
     case 'quick': {
       const v = val === 'todo' ? null : val;
       S.todo.quick = S.todo.quick === v ? null : v;
-      S.todo.cat = 'ALL';
       render(); return;
     }
-    case 'cat': S.todo.cat = val; render(); return;
     case 'filter': openFilterSheet(); return;
     case 'clearFilter': resetTodoFilter(); render(); return;
     case 'ftype': S.todo.type = S.todo.type === val ? '' : val; paintFilter(); return;
@@ -82,7 +80,6 @@ document.addEventListener('click', e => {
 
     /* 我的申请 */
     case 'mstat': S.mine.stat = S.mine.stat === val ? '' : val; render(); return;
-    case 'mchip': S.mine.chip = val; render(); return;
 
     /* 知识库 */
     case 'kbcat': S.kb.cat = S.kb.cat === val ? '' : val; S.kb.q = ''; render(); return;
@@ -186,7 +183,7 @@ function openIdentitySheet() {
 /* ---------- 待我处理筛选 ---------- */
 function resetTodoFilter() {
   S.todo.type = ''; S.todo.pri = ''; S.todo.range = ''; S.todo.over = false;
-  S.todo.quick = null; S.todo.cat = 'ALL'; S.todo.q = '';
+  S.todo.quick = null; S.todo.q = '';
 }
 function filterBody() {
   const chip = (act, val, label, on) => `<button class="opt ${on ? 'on' : ''}" data-act="${act}" data-val="${val}">${label}</button>`;

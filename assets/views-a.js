@@ -59,27 +59,15 @@ function viewCenter() {
 }
 
 /* ---------- 模块框架 ---------- */
+const TAB_LABEL = { new: '新建申请', todo: '待我处理', mine: '我的申请', kb: '知识库' };
 function viewModule() {
   const me = P[S.identity];
-  const todo = todoOf(S.identity).length;
-  const mineCnt = requests.filter(r => r.applicant === S.identity).length;
-  const tabs = [
-    ['new', 'plus', '新建申请', 0],
-    ['todo', 'inbox', '待我处理', todo],
-    ['mine', 'file', '我的申请', mineCnt],
-    ['kb', 'book', '知识库', 0],
-  ];
   return `<div class="screen module">
     <header class="appbar">
       <button class="icb" data-act="centerBack">${ic('back')}</button>
-      <div class="ab-title"><b>信息化服务申请</b><small>信息化需求提报与处理服务</small></div>
+      <div class="ab-title"><b>信息化服务申请</b><small>${TAB_LABEL[S.tab]} · 需求提报与处理服务</small></div>
       <button class="id-chip" data-act="identity">${avatar(S.identity)}<span>${me.name}</span></button>
     </header>
-    <nav class="mtabs">
-      ${tabs.map(([k, i, l, n]) => `<button class="mtab ${S.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">
-        ${ic(i)}<span>${l}</span>${n ? `<i class="badge">${n > 99 ? '99+' : n}</i>` : ''}
-      </button>`).join('')}
-    </nav>
     <div class="screen-body">${S.tab === 'new' ? viewNew() : S.tab === 'todo' ? viewTodo() : S.tab === 'mine' ? viewMine() : viewKb()}</div>
     ${S.tab === 'new' ? newBar() : ''}
   </div>`;
