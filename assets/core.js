@@ -161,18 +161,23 @@ function render() {
 /* 列表局部刷新，避免搜索框失焦 */
 function paint(sel, html) { const el = $(sel); if (el) el.innerHTML = html; }
 
-/* ---------- 遮罩层 ---------- */
+/* ---------- 遮罩层（支持两层叠加，选择弹窗盖在原弹窗之上） ---------- */
+const layerStack = [];
 function openLayer(html) {
-  const l = $('#layer');
+  const id = layerStack.length ? '#layer2' : '#layer';
+  const l = $(id);
+  if (!l) return;
   l.innerHTML = html;
   l.classList.add('show');
+  if (!layerStack.includes(id)) layerStack.push(id);
   document.body.classList.add('lock');
 }
 function closeLayer() {
-  const l = $('#layer');
-  l.innerHTML = '';
-  l.classList.remove('show');
-  document.body.classList.remove('lock');
+  const id = layerStack.pop();
+  if (!id) return;
+  const l = $(id);
+  if (l) { l.innerHTML = ''; l.classList.remove('show'); }
+  if (!layerStack.length) document.body.classList.remove('lock');
 }
 function openSheet(title, body, footer) {
   openLayer(`<div class="scrim" data-act="closeLayer"></div>

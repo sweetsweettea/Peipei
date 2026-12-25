@@ -57,10 +57,17 @@ document.addEventListener('click', e => {
     case 'setPersonPick': {
       const r = requests.find(x => x.id === S.pickId);
       if (!r) { closeLayer(); return; }
+      closeLayer();
       if (S.pickBack === 'rectify') {
-        sheetRectifyIssue(r, Object.assign({}, S.pickExtra, { handler: val }));
+        S.procHandler = val;
+        paintProcHandlers(S.rectifyMode);
       } else {
-        sheetRdReview(r, Object.assign({}, S.pickExtra, { dev: val }));
+        S.rdDev = val;
+        const b = $('#mDevPick');
+        if (b) {
+          b.className = 'pick';
+          b.innerHTML = `<span>${P[val].name} · ${P[val].dept}</span>${ic('chev', 'dchev')}`;
+        }
       }
       return;
     }

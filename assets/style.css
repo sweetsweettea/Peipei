@@ -395,6 +395,7 @@ body{display:flex;justify-content:center}
 /* ================= 遮罩 / 抽屉 / 弹窗 / Toast ================= */
 .layer{position:fixed;inset:0;z-index:90;display:none}
 .layer.show{display:block}
+#layer2{z-index:95}
 .scrim{position:absolute;inset:0;background:rgba(13,22,38,.42);animation:fade .18s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet{position:absolute;left:50%;bottom:0;width:100%;max-width:430px;transform:translateX(-50%);background:#fff;border-radius:16px 16px 0 0;max-height:88dvh;display:flex;flex-direction:column;box-shadow:0 -14px 40px rgba(11,18,32,.22);animation:up .24s cubic-bezier(.22,.61,.36,1)}
