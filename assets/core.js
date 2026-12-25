@@ -71,7 +71,7 @@ function taskOf(r) {
     case 'PENDING_REVIEW':
       return { node: '需求审核', name: '审核需求合理性', handler: r.reviewerId || 'guolili', cat: 'PENDING_REVIEW' };
     case 'PENDING_ASSIGN':
-      return { node: '责任分派', name: '指定责任部门与负责人', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
+      return { node: '分类', name: '确定申请类型并填写分类说明', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
     case 'PENDING_ACCEPT':
       return { node: '接单确认', name: '确认接单并启动整改', handler: r.fixerId, cat: 'PENDING_ACCEPT' };
     case 'IN_PROGRESS':
@@ -107,7 +107,7 @@ function logsOf(r) {
     const bad = r.status === 'REJECTED';
     L.push({ node: '需求审核', op: r.reviewerId || 'guolili', act: bad ? '审核驳回' : '审核通过', res: bad ? '驳回' : '通过', note: n.review || '', at: t.review });
   }
-  if (t.assign) L.push({ node: '责任分派', op: r.dispatcherId || 'maqinghai', act: '责任分派', res: `${r.assignDept || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
+  if (t.assign) L.push({ node: '分类', op: r.dispatcherId || 'maqinghai', act: '分类', res: `${r.assignDept || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
   if (t.accept) L.push({ node: '接单确认', op: r.fixerId, act: '确认接单', res: '已接单', note: n.accept || '已确认接单，启动整改', at: t.accept });
   if (t.rectify) L.push({ node: '整改处理', op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
   if (t.reject) L.push({ node: '复测验证', op: r.verifierId || 'cuiyiqi', act: '复测不通过', res: '退回整改', note: n.reject || '', at: t.reject });

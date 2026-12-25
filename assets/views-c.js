@@ -1,6 +1,6 @@
 /* ============ 视图 C：统一申请详情（多角色复用） ============ */
 
-const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '责任分派'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
+const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
 const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
 
 function nodeMeta(r, key) {
@@ -66,7 +66,7 @@ function viewDetail() {
             <div><small>使用终端</small><b>${esc(r.terminal || '—')}</b></div>
             <div><small>提交时间</small><b style="font-size:11.5px">${md(r.created)}</b></div>
             <div><small>期望完成</small><b style="font-size:11.5px">${esc(r.expect || '—')}</b></div>
-            <div><small>责任人</small><b>${t ? nameOf(t.handler) : (r.fixerId ? nameOf(r.fixerId) : '待分派')}</b></div>
+            <div><small>责任人</small><b>${t ? nameOf(t.handler) : (r.fixerId ? nameOf(r.fixerId) : '待分类')}</b></div>
             <div><small>紧急程度</small><b>${priTag(r.priority)}</b></div>
           </div>
         </section>
@@ -122,7 +122,7 @@ function detailBar(r, isHandler, isApplicant, rated) {
   const btn = (label, cls, doName, val) => `<button class="btn ${cls}" data-act="do" data-do="${doName}" data-id="${r.id}"${val ? ` data-val="${val}"` : ''}>${label}</button>`;
   if (isHandler) {
     if (r.status === 'PENDING_REVIEW') b.push(btn('驳回', 'btn-ghost', 'review', 'reject'), btn('审核通过', 'btn-primary', 'review', 'pass'));
-    if (r.status === 'PENDING_ASSIGN') b.push(btn('责任分派', 'btn-primary', 'assign'));
+    if (r.status === 'PENDING_ASSIGN') b.push(btn('分类', 'btn-primary', 'assign'));
     if (r.status === 'PENDING_ACCEPT') b.push(btn('确认接单', 'btn-primary', 'accept'));
     if (r.status === 'IN_PROGRESS' || r.status === 'REWORK') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn('提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'PENDING_VERIFY') b.push(btn('复测不通过', 'btn-ghost', 'verify', 'fail'), btn('复测通过', 'btn-primary', 'verify', 'pass'));

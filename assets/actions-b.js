@@ -40,7 +40,7 @@ function sheetReview(r, preset) {
       <div class="sfrow"><label>审核意见</label><div class="cf">
         <textarea id="mNote" rows="3" placeholder="${preset === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）'}"></textarea>
       </div></div>
-      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">通过后自动生成责任分派任务</div></div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">通过后自动生成分类任务</div></div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitReview" data-id="${r.id}">提交审核</button>`);
 }
 function submitReview(id) {
@@ -52,31 +52,40 @@ function submitReview(id) {
     r.notes.review = note; r.status = 'REJECTED'; r.due = null;
     toast(`已驳回，已通知申请人 ${nameOf(r.applicant)}`);
   } else {
-    r.notes.review = note || '需求合理，具备实施条件，同意进入责任分派';
+    r.notes.review = note || '需求合理，具备实施条件，同意进入分类';
     r.status = 'PENDING_ASSIGN'; r.due = dueIn(48);
     toast(`审核通过，已生成分派任务并通知 ${nameOf(r.dispatcherId || 'maqinghai')}`);
   }
   closeLayer(); render();
 }
 
-/* ---------- 责任分派 ---------- */
+/* ---------- 分类 ---------- */
 function sheetAssign(r) {
-  openSheet('责任分派', `<div class="sform">
-      <div class="sfrow"><label>责任部门<i>*</i></label><div class="cf"><select id="mDept">${DEPTS.map(d => `<option ${r.assignDept === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
-      <div class="sfrow"><label>整改负责人<i>*</i></label><div class="cf"><select id="mFixer">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select></div></div>
-      <div class="sfrow"><label>计划完成<i>*</i></label><div class="cf">${dateBox('mPlan', '2026-12-28', 'min="2026-12-25"')}</div></div>
-      <div class="sfrow"><label>分派说明</label><div class="cf"><textarea id="mNote" rows="2" placeholder="说明分派依据与整改要求"></textarea></div></div>
-    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分派</button>`);
+  const cur = ['问题', '需求'].includes(r.type) ? r.type : '问题';
+  S.seg.classify = cur;
+  openSheet('分类', `<div class="sform">
+      <div class="sfrow"><label>申请类型<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="${cur === '问题' ? 'on' : ''}" data-act="seg" data-group="classify" data-val="问题">问题</button>
+          <button class="${cur === '需求' ? 'on' : ''}" data-act="seg" data-group="classify" data-val="需求">需求</button>
+        </div>
+      </div></div>
+      <div class="sfrow"><label>分类说明</label><div class="cf">
+        <textarea id="mNote" rows="3" placeholder="可填写分类依据与处理建议（选填）"></textarea>
+      </div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">分类后自动生成接单任务</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分类</button>`);
 }
 function submitAssign(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
-  const dept = $('#mDept').value, fixer = $('#mFixer').value, plan = $('#mPlan').value, note = ($('#mNote').value || '').trim();
-  if (!plan) { toast('请选择计划完成时间'); return; }
-  r.assignDept = dept; r.fixerId = fixer; r.dispatcherId = S.identity;
-  r.notes.assign = note || `分派至${dept}，由${P[fixer].name}负责整改`;
-  r.times.assign = NOW_S; r.status = 'PENDING_ACCEPT'; r.due = plan + ' 18:00'; r.updated = NOW_S;
+  const type = S.seg.classify, note = (($('#mNote') || {}).value || '').trim();
+  if (!type) { toast('请选择申请类型'); return; }
+  const fixer = r.fixerId || 'wangqian';
+  r.type = type; r.fixerId = fixer; r.assignDept = r.assignDept || P[fixer].dept; r.dispatcherId = S.identity;
+  r.notes.assign = note || `分类为${type}，由${P[fixer].name}负责处理`;
+  r.times.assign = NOW_S; r.status = 'PENDING_ACCEPT'; r.due = dueIn(72); r.updated = NOW_S;
   closeLayer(); render();
-  toast(`已分派至 ${P[fixer].name}，等待确认接单`);
+  toast(`已分类为「${type}」，等待 ${P[fixer].name} 确认接单`);
 }
 
 /* ---------- 接单 ---------- */

@@ -170,7 +170,7 @@ function viewResult() {
           <div style="grid-column:1/-1"><small>申请标题</small><b>${esc(r.title)}</b></div>
         </div>
         <div class="divider"></div>
-        <div class="notice">${ic('flow')}<span>下一环节：需求审核。审核通过后进入责任分派，可在「我的申请」随时查看处理进度。</span></div>
+        <div class="notice">${ic('flow')}<span>下一环节：需求审核。审核通过后进入分类，可在「我的申请」随时查看处理进度。</span></div>
       </div>
       <div class="res-actions">
         <button class="btn btn-primary" data-act="open" data-id="${r.id}">查看申请</button>

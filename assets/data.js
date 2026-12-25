@@ -36,7 +36,7 @@ const ST = {
   DRAFT:{label:'草稿', tone:'gray'},
   PENDING_REVIEW:{label:'待审核', tone:'blue'},
   REJECTED:{label:'审核驳回', tone:'red'},
-  PENDING_ASSIGN:{label:'待分派', tone:'violet'},
+  PENDING_ASSIGN:{label:'待分类', tone:'violet'},
   PENDING_ACCEPT:{label:'待接单', tone:'amber'},
   IN_PROGRESS:{label:'整改中', tone:'amber'},
   PENDING_VERIFY:{label:'待复测', tone:'violet'},
@@ -84,7 +84,7 @@ const requests = [
     reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
     files:[{name:'预览失败截图.png', size:'318KB'}],
     times:{submit:'2026-12-24 10:36', review:'2026-12-24 15:02'},
-    notes:{submit:'已复现，附移动端截图', review:'确认为缺陷，转责任分派处理'}
+    notes:{submit:'已复现，附移动端截图', review:'确认为缺陷，转分类处理'}
   },
   {
     id:'r4', no:'XQ20261225004', title:'移动审批支持手写签名', type:'功能新增', system:'移动审批',
@@ -104,7 +104,7 @@ const requests = [
     reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'zhaolei', verifierId:'cuiyiqi', assignDept:'应用开发组',
     files:[{name:'导出样例.xlsx', size:'64KB'}],
     times:{submit:'2026-12-20 08:50', review:'2026-12-20 11:00', assign:'2026-12-20 16:30', accept:'2026-12-21 09:00', rectify:'2026-12-24 17:40'},
-    notes:{submit:'影响月度台账汇总', review:'缺陷明确，转责任分派', assign:'应用开发组修复导出模板', accept:'已接单', verify:'导出金额已按数值格式输出，待财务确认'},
+    notes:{submit:'影响月度台账汇总', review:'缺陷明确，转分类', assign:'应用开发组修复导出模板', accept:'已接单', verify:'导出金额已按数值格式输出，待财务确认'},
     rectify:{summary:'修正导出模板金额单元格类型，增加千分位格式，并回归其余 6 个导出场景'}
   },
   {
@@ -167,7 +167,7 @@ const requests = [
     reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
     files:[],
     times:{submit:'2026-12-23 15:45', review:'2026-12-24 09:20'},
-    notes:{submit:'库房响应时效需提升', review:'需求合理，转责任分派'}
+    notes:{submit:'库房响应时效需提升', review:'需求合理，转分类'}
   },
   {
     id:'r12', no:'XQ20261225012', title:'安全巡检记录移动端录入', type:'功能新增', system:'安全管理',
