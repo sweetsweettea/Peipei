@@ -13,6 +13,8 @@ const P = {
   liulei:{name:'刘磊', dept:'仓储部', roles:['提报人'], color:'#5b6b85'},
   chenming:{name:'陈明', dept:'数据开发组', roles:['整改负责人'], color:'#5b6b85'},
   zhaolei:{name:'赵磊', dept:'应用开发组', roles:['整改负责人'], color:'#5b6b85'},
+  daichuanliang:{name:'戴传良', dept:'应用开发组', roles:['开发人员'], color:'#3b82c4'},
+  caoshu:{name:'曹树', dept:'数据开发组', roles:['开发人员'], color:'#7c5ce0'},
 };
 /* 可切换的演示身份 */
 const IDENTITIES = ['zhangwei','guolili','maqinghai','wangqian','cuiyiqi'];
@@ -29,6 +31,7 @@ const TYPES = {
 const SYSTEMS = ['企业门户','移动审批','中融云App','生产管理系统','物流看板','数据中台','合同管理','SRM采购','统一权限平台','经营分析平台','WMS仓储','安全管理','调研问卷'];
 const DEPTS = ['信息化管理部','系统运维组','数据开发组','应用开发组','网络与安全组'];
 const FIXERS = ['wangqian','chenming','zhaolei'];
+const DEV_STAFF = ['daichuanliang','caoshu'];
 const HINTS = ['当前遇到的问题','希望实现的功能','预期达到的效果','是否有参考资料'];
 
 /* 状态字典（编码与展示分离） */
@@ -38,6 +41,8 @@ const ST = {
   REJECTED:{label:'审核驳回', tone:'red'},
   PENDING_ASSIGN:{label:'待分类', tone:'violet'},
   PENDING_ACCEPT:{label:'待接单', tone:'amber'},
+  RESEARCH:{label:'需求调研分析', tone:'blue'},
+  PENDING_RD:{label:'需求评审', tone:'amber'},
   IN_PROGRESS:{label:'整改中', tone:'amber'},
   PENDING_VERIFY:{label:'待复测', tone:'violet'},
   REWORK:{label:'复测不通过', tone:'red'},

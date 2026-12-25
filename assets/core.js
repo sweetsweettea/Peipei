@@ -43,7 +43,7 @@ const S = {
   kb: { q: '', cat: '', status: '' },
   kbFb: {},
   kbFav: {},
-  seg: { review: 'pass', verify: 'pass' },
+  seg: { review: 'pass', verify: 'pass', rdreview: 'pass', devassign: '内部开发' },
   scroll: {},
   viewKey: '',
   loading: false,
@@ -74,8 +74,12 @@ function taskOf(r) {
       return { node: '分类', name: '确定申请类型并填写分类说明', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
     case 'PENDING_ACCEPT':
       return { node: '接单确认', name: '确认接单并启动整改', handler: r.fixerId, cat: 'PENDING_ACCEPT' };
+    case 'RESEARCH':
+      return { node: '需求调研分析', name: '完成调研分析并提交需求评审', handler: r.fixerId, cat: 'RESEARCH' };
+    case 'PENDING_RD':
+      return { node: '需求评审', name: '评审需求并分配开发方式', handler: r.rdReviewerId || 'maqinghai', cat: 'PENDING_RD' };
     case 'IN_PROGRESS':
-      return { node: '整改处理', name: '完成整改并提交结果', handler: r.fixerId, cat: 'IN_PROGRESS' };
+      return { node: r.type === '需求' ? '开发处理' : '整改处理', name: r.type === '需求' ? '完成开发并提交结果' : '完成整改并提交结果', handler: r.fixerId, cat: 'IN_PROGRESS' };
     case 'REWORK':
       return { node: '整改处理', name: '按复测意见重新整改', handler: r.fixerId, cat: 'IN_PROGRESS' };
     case 'PENDING_VERIFY':
@@ -109,7 +113,12 @@ function logsOf(r) {
   }
   if (t.assign) L.push({ node: '分类', op: r.dispatcherId || 'maqinghai', act: '分类', res: `${r.assignDept || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
   if (t.accept) L.push({ node: '接单确认', op: r.fixerId, act: '确认接单', res: '已接单', note: n.accept || '已确认接单，启动整改', at: t.accept });
-  if (t.rectify) L.push({ node: '整改处理', op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
+  if (t.research) L.push({ node: '需求调研分析', op: r.fixerId, act: '提交需求评审', res: '待评审', note: n.research || '', at: t.research });
+  if (t.rdreview) {
+    const bad = (n.rdreview || '').indexOf('驳回') === 0;
+    L.push({ node: '需求评审', op: r.rdReviewerId || 'maqinghai', act: bad ? '评审驳回' : '评审通过', res: r.devMode || (bad ? '退回调研' : '通过'), note: n.rdreview || '', at: t.rdreview });
+  }
+  if (t.rectify) L.push({ node: r.type === '需求' ? '开发处理' : '整改处理', op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
   if (t.reject) L.push({ node: '复测验证', op: r.verifierId || 'cuiyiqi', act: '复测不通过', res: '退回整改', note: n.reject || '', at: t.reject });
   if (t.verify) L.push({ node: '复测验证', op: r.verifierId || 'cuiyiqi', act: '复测通过', res: '通过', note: n.verify || '', at: t.verify });
   if (t.close) L.push({ node: '关闭归档', op: 'system', act: '关闭归档', res: '已完成', note: '复测通过后自动归档', at: t.close });

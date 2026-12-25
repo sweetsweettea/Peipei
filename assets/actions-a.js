@@ -112,6 +112,16 @@ document.addEventListener('click', e => {
       const note = $('#mNote');
       if (note && el.dataset.group === 'review') note.placeholder = val === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）';
       if (note && el.dataset.group === 'verify') note.placeholder = val === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）';
+      if (el.dataset.group === 'rdreview') {
+        const pass = val === 'pass';
+        if ($('#rdPass')) $('#rdPass').style.display = pass ? 'block' : 'none';
+        if ($('#rdReject')) $('#rdReject').style.display = pass ? 'none' : 'block';
+      }
+      if (el.dataset.group === 'devassign') {
+        const inner = val === '内部开发';
+        if ($('#rdInner')) $('#rdInner').style.display = inner ? 'flex' : 'none';
+        if ($('#rdOuter')) $('#rdOuter').style.display = inner ? 'none' : 'flex';
+      }
       return;
     }
     case 'rectifyMode': {
@@ -130,6 +140,9 @@ document.addEventListener('click', e => {
     case 'closeLayer': closeLayer(); return;
     case 'submitReview': submitReview(id); return;
     case 'submitAssign': submitAssign(id); return;
+    case 'submitResearch': submitResearch(id); return;
+    case 'submitRdReview': submitRdReview(id); return;
+    case 'exportReq': exportReqSheet(id); return;
     case 'submitRectify': submitRectify(id); return;
     case 'submitVerify': submitVerify(id); return;
     case 'submitDelay': submitDelay(id); return;

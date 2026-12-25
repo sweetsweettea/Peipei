@@ -11,6 +11,8 @@ function handleDo(doName, id, val) {
         title: '确认接单', text: `确认接受「${r.title}」的整改任务？接单后进入整改处理，计划完成时间 ${r.due ? md(r.due) : '待定'}。`,
         okLabel: '确认接单', okAct: 'acceptOk', id: r.id,
       });
+    case 'research': return sheetResearch(r);
+    case 'rdreview': return sheetRdReview(r);
     case 'rectify': return sheetRectify(r);
     case 'verify': return sheetVerify(r, val || 'pass');
     case 'delay': return sheetDelay(r);
@@ -91,9 +93,141 @@ function submitAssign(id) {
 /* ---------- 接单 ---------- */
 function applyAccept(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
-  r.times.accept = NOW_S; r.notes.accept = '已确认接单，按计划推进整改';
-  r.status = 'IN_PROGRESS'; r.updated = NOW_S;
+  r.times.accept = NOW_S; r.updated = NOW_S;
+  if (r.type === '需求') {
+    r.notes.accept = '已确认接单，进入需求调研分析';
+    r.status = 'RESEARCH'; r.due = dueIn(72);
+    closeLayer(); render(); toast('已确认接单，状态更新为需求调研分析');
+    return;
+  }
+  r.notes.accept = '已确认接单，按计划推进整改';
+  r.status = 'IN_PROGRESS';
   closeLayer(); render(); toast('已确认接单，进入整改处理');
+}
+
+/* ---------- 需求调研分析 ---------- */
+function sheetResearch(r) {
+  S.sheetFiles = [];
+  openSheet('需求调研分析', `<div class="sform">
+      <div class="sfrow"><label>调研情况<i>*</i></label><div class="cf"><textarea id="mSituation" rows="3" placeholder="说明调研对象、现状与使用场景"></textarea></div></div>
+      <div class="sfrow"><label>分析结论<i>*</i></label><div class="cf"><textarea id="mConclusion" rows="3" placeholder="说明可行性、范围与关键结论"></textarea></div></div>
+      <div class="sfrow"><label>需求清单<i>*</i></label><div class="cf"><textarea id="mList" rows="3" placeholder="逐条列出功能点，每行一条"></textarea></div></div>
+      <div class="sfrow"><label>资料附件</label><div class="cf">
+        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+        <input type="file" id="pick2" multiple style="display:none"/>
+        <div class="files" id="sheetFiles"></div>
+      </div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">提交后流转至需求评审负责人</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitResearch" data-id="${r.id}">提交需求评审</button>`);
+}
+function submitResearch(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const situation = ($('#mSituation').value || '').trim();
+  const conclusion = ($('#mConclusion').value || '').trim();
+  const list = ($('#mList').value || '').trim();
+  if (!situation) { toast('请填写调研情况'); return; }
+  if (!conclusion) { toast('请填写分析结论'); return; }
+  if (!list) { toast('请填写需求清单'); return; }
+  r.research = { situation, conclusion, list, files: (S.sheetFiles || []).slice() };
+  r.notes.research = conclusion;
+  r.rdReviewerId = r.rdReviewerId || 'maqinghai';
+  r.times.research = NOW_S; r.status = 'PENDING_RD'; r.due = dueIn(48); r.updated = NOW_S;
+  closeLayer(); render();
+  toast(`已提交需求评审，已通知 ${nameOf(r.rdReviewerId)}`);
+}
+
+/* ---------- 需求评审 ---------- */
+function sheetRdReview(r) {
+  S.seg.rdreview = 'pass'; S.seg.devassign = '内部开发';
+  openSheet('需求评审', `<div class="sform">
+      <div class="sfrow"><label>评审意见<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="on" data-act="seg" data-group="rdreview" data-val="pass">通过</button>
+          <button data-act="seg" data-group="rdreview" data-val="reject">驳回</button>
+        </div>
+      </div></div>
+      <div id="rdPass">
+        <div class="sfrow"><label>开发分配<i>*</i></label><div class="cf">
+          <div class="seg">
+            <button class="on" data-act="seg" data-group="devassign" data-val="内部开发">内部开发</button>
+            <button data-act="seg" data-group="devassign" data-val="外部开发">外部开发</button>
+          </div>
+        </div></div>
+        <div class="sfrow" id="rdInner"><label>开发人员<i>*</i></label><div class="cf">
+          <select id="mDev">${DEV_STAFF.map(f => `<option value="${f}">${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
+        </div></div>
+        <div class="sfrow" id="rdOuter" style="display:none"><label>需求申请单</label><div class="cf">
+          <button class="up-link" data-act="exportReq" data-id="${r.id}">${ic('file')}打印/导出需求申请单</button>
+        </div></div>
+      </div>
+      <div id="rdReject" style="display:none">
+        <div class="sfrow"><label>审核意见<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="请填写驳回原因"></textarea></div></div>
+      </div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRdReview" data-id="${r.id}">提交评审</button>`);
+}
+function submitRdReview(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const res = S.seg.rdreview, note = (($('#mNote') || {}).value || '').trim();
+  r.rdReviewerId = S.identity; r.times.rdreview = NOW_S; r.updated = NOW_S;
+  if (res === 'reject') {
+    if (!note) { toast('驳回必须填写审核意见'); return; }
+    r.notes.rdreview = '驳回：' + note; r.devMode = '';
+    r.status = 'RESEARCH'; r.due = dueIn(48);
+    closeLayer(); render();
+    toast(`已驳回，退回 ${nameOf(r.fixerId)} 重新调研`);
+    return;
+  }
+  const way = S.seg.devassign;
+  let dev = null;
+  if (way === '内部开发') {
+    dev = $('#mDev').value;
+    r.devAssignee = dev; r.fixerId = dev;
+    r.notes.rdreview = `评审通过 · 内部开发（${P[dev].name}）` + (note ? `；${note}` : '');
+  } else {
+    r.devAssignee = null;
+    r.notes.rdreview = '评审通过 · 外部开发，需求申请单可打印/导出' + (note ? `；${note}` : '');
+  }
+  r.devMode = way;
+  r.status = 'IN_PROGRESS'; r.due = dueIn(120);
+  closeLayer(); render();
+  toast(dev ? `评审通过，已分配内部开发：${P[dev].name}` : '评审通过，已转外部开发，可打印/导出需求申请单');
+}
+function exportReqSheet(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const lines = [
+    '信息化服务申请单',
+    `申请编号：${r.no}`,
+    `申请标题：${r.title}`,
+    `申请类型：${r.type || '—'}`,
+    `所属系统：${r.system || '—'}`,
+    `使用终端：${r.terminal || '—'}`,
+    `紧急程度：${r.priority}`,
+    `申请人：${nameOf(r.applicant)} · ${r.dept}`,
+    `提交时间：${r.created}`,
+    `期望完成：${r.expect || '—'}`,
+    '',
+    '需求描述：',
+    r.desc || '—',
+    '',
+    '调研情况：',
+    r.research ? r.research.situation : '—',
+    '',
+    '分析结论：',
+    r.research ? r.research.conclusion : '—',
+    '',
+    '需求清单：',
+    r.research ? r.research.list : '—',
+    '',
+    `评审负责人：${nameOf(r.rdReviewerId || 'maqinghai')}`,
+    `打印时间：${NOW_S}`,
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `需求申请单_${r.no}.txt`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  r.printed = true;
+  toast('需求申请单已导出，可打印盖章后交付外部开发');
 }
 
 /* ---------- 整改提交 ---------- */

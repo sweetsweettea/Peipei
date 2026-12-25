@@ -1,11 +1,14 @@
 /* ============ 视图 C：统一申请详情（多角色复用） ============ */
 
 const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
-const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
+const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', RESEARCH: 'research', PENDING_RD: 'rdreview', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
+const nodesOf = r => (r.type === '需求'
+  ? [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['research', '需求调研分析'], ['rdreview', '需求评审'], ['rectify', '开发处理'], ['verify', '复测验证'], ['close', '关闭归档']]
+  : NODES);
 
 function nodeMeta(r, key) {
   const cur = CURKEY[r.status] || (r.status === 'DRAFT' ? 'submit' : null);
-  const nodeName = NODES.find(n => n[0] === key)[1];
+  const nodeName = nodesOf(r).find(n => n[0] === key)[1];
   const lg = logByNode(r, nodeName);
   if (cur === key) return { state: 'current', lg };
   if (lg) {
@@ -71,6 +74,17 @@ function viewDetail() {
           </div>
         </section>
 
+        ${r.research ? `<section class="sect">
+          <div class="sect-h"><b>需求调研</b><span>${r.times.rdreview ? (r.devMode ? '评审通过 · ' + r.devMode : '评审通过') : '调研结果'}</span></div>
+          <div class="kv">
+            <div style="grid-column:1/-1"><small>调研情况</small><b style="line-height:1.55">${esc(r.research.situation)}</b></div>
+            <div style="grid-column:1/-1"><small>分析结论</small><b style="line-height:1.55">${esc(r.research.conclusion)}</b></div>
+            <div style="grid-column:1/-1"><small>需求清单</small><b style="line-height:1.55">${esc(r.research.list).replace(/\n/g, '<br/>')}</b></div>
+            ${r.research.files && r.research.files.length ? `<div style="grid-column:1/-1"><small>资料附件</small><div class="att">${r.research.files.map(x => `<span>${ic('clip')}${esc(x.name)}<em>${x.size}</em></span>`).join('')}</div></div>` : ''}
+            ${r.notes && r.notes.rdreview ? `<div style="grid-column:1/-1"><small>评审意见</small><b style="line-height:1.55">${esc(r.notes.rdreview)}</b></div>` : ''}
+          </div>
+        </section>` : ''}
+
         <section class="sect">
           <div class="sect-h"><b>需求内容</b><span>${r.files.length ? r.files.length + ' 个附件' : '无附件'}</span></div>
           <div class="desc ${S.expanded ? '' : 'clamp'}">${esc(r.desc || '暂无需求描述')}</div>
@@ -81,7 +95,7 @@ function viewDetail() {
         <section class="sect">
           <div class="sect-h"><b>流程进度</b><span>需求提交 → 关闭归档</span></div>
           <div class="timeline">
-            ${NODES.map(([key, label]) => {
+            ${nodesOf(r).map(([key, label]) => {
               const m = nodeMeta(r, key);
               const tag = m.state === 'done' ? (key === 'submit' ? '已提交' : '已完成') : m.state === 'current' ? '处理中' : m.state === 'fail' ? '未通过' : '待开始';
               return `<div class="tl ${m.state}">
@@ -124,7 +138,9 @@ function detailBar(r, isHandler, isApplicant, rated) {
     if (r.status === 'PENDING_REVIEW') b.push(btn('驳回', 'btn-ghost', 'review', 'reject'), btn('审核通过', 'btn-primary', 'review', 'pass'));
     if (r.status === 'PENDING_ASSIGN') b.push(btn('分类', 'btn-primary', 'assign'));
     if (r.status === 'PENDING_ACCEPT') b.push(btn('确认接单', 'btn-primary', 'accept'));
-    if (r.status === 'IN_PROGRESS' || r.status === 'REWORK') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn('提交整改', 'btn-primary', 'rectify'));
+    if (r.status === 'RESEARCH') b.push(btn('提交需求评审', 'btn-primary', 'research'));
+    if (r.status === 'PENDING_RD') b.push(btn('需求评审', 'btn-primary', 'rdreview'));
+    if (r.status === 'IN_PROGRESS' || r.status === 'REWORK') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn(r.type === '需求' ? '提交开发结果' : '提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'PENDING_VERIFY') b.push(btn('复测不通过', 'btn-ghost', 'verify', 'fail'), btn('复测通过', 'btn-primary', 'verify', 'pass'));
   } else if (isApplicant) {
     if (r.status === 'DRAFT') b.push(btn('删除', 'btn-danger', 'delDraft'), btn('继续编辑', 'btn-primary', 'editDraft'));
