@@ -321,7 +321,7 @@ function submitDeliver(id) {
 /* ---------- 整改提交 ---------- */
 /* 问题类：处理方式 + 处理人 + 整改说明；自行处理关闭并生成知识卡 */
 function sheetRectifyIssue(r) {
-  S.rectifyMode = '自行处理';
+  S.rectifyMode = '自行处理'; S.procHandler = '';
   const modes = ['自行处理', '内部开发', '外部开发'];
   openSheet('提交整改', `<div class="sform">
       <div class="sfrow"><label>处理方式<i>*</i></label><div class="cf">
@@ -333,9 +333,12 @@ function sheetRectifyIssue(r) {
         <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">关闭申请并自动生成知识卡</div></div></div>
       </div>
       <div id="mOut" style="display:none">
-        <div class="sfrow"><label id="mLbl">处理人<i>*</i></label><div class="cf" id="mHandlerBox"><select id="mHandler"></select></div></div>
+        <div class="sfrow"><label id="mLbl">处理人<i>*</i></label><div class="cf" id="mHandlerBox"><button class="pick ph" id="mHandlerPick" data-act="procHandlerList"><span>请选择</span>${ic('chev', 'dchev')}</button></div></div>
+        <div class="sfrow" id="mProcListRow" style="display:none"><div class="cf">
+          <div class="osys-list" id="mProcList"></div>
+        </div></div>
         <div class="sfrow"><label>整改说明<i>*</i></label><div class="cf"><textarea id="mDesc" rows="3" placeholder="说明整改方案、范围与要求"></textarea></div></div>
-        <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">提交后由处理人同步处理进度，完成后提交交付</div></div></div>
+        <div class="sfrow"><label>下一步</label><div class="cf"><div class="note" id="mNextNote">提交后由进度负责人同步处理进度，完成后提交交付</div></div></div>
       </div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}" id="mSubmit">关闭并生成知识卡</button>`);
   paintProcHandlers('自行处理');
@@ -343,25 +346,30 @@ function sheetRectifyIssue(r) {
 function paintProcHandlers(mode) {
   const box = $('#mHandlerBox'), lbl = $('#mLbl');
   if (!box || !lbl) return;
+  const listRow = $('#mProcListRow'), list = $('#mProcList'), note = $('#mNextNote');
   if (mode === '外部开发') {
     const me = P[S.identity] || P[SYS_OWNER];
     lbl.innerHTML = '进度负责人<i>*</i>';
     box.innerHTML = `<div class="note" style="line-height:30px;text-align:right;color:#1f2937">${me.name} · ${me.dept}</div>`;
+    if (listRow) listRow.style.display = 'none';
+    if (note) note.textContent = '提交后由进度负责人同步处理进度，完成后提交交付';
     return;
   }
+  S.procHandler = S.procHandler || '';
   lbl.innerHTML = '处理人<i>*</i>';
-  box.innerHTML = `<select id="mHandler"><option value="">请选择</option>${DEV_STAFF.map(f => `<option value="${f}">${P[f].name} · ${P[f].dept}</option>`).join('')}</select>`;
+  const cur = S.procHandler;
+  box.innerHTML = `<button class="pick ${cur ? '' : 'ph'}" id="mHandlerPick" data-act="procHandlerList"><span>${cur ? esc(P[cur].name) + ' · ' + esc(P[cur].dept) : '请选择'}</span>${ic('chev', 'dchev')}</button>`;
+  if (list) list.innerHTML = DEV_STAFF.map(f => `<button class="osys ${cur === f ? 'on' : ''}" data-act="setProcHandler" data-val="${f}">
+      <span>${P[f].name} · ${P[f].dept}</span>${cur === f ? ic('check') : ''}</button>`).join('');
+  if (listRow) listRow.style.display = 'none';
+  if (note) note.textContent = '提交后由处理人同步处理进度，完成后提交交付';
 }
 function submitRectify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
   const issue = r.type === '问题';
-  if (issue) {
-    const handler = $('#mHandler') ? $('#mHandler').value : r.fixerId;
-    if (handler) r.fixerId = handler;
-  }
   if (issue && S.rectifyMode !== '自行处理') {
     const desc = ($('#mDesc').value || '').trim();
-    const handler = S.rectifyMode === '外部开发' ? S.identity : ($('#mHandler') ? $('#mHandler').value : '');
+    const handler = S.rectifyMode === '外部开发' ? S.identity : S.procHandler;
     if (!handler) { toast('请选择处理人'); return; }
     if (!desc) { toast('请填写整改说明'); return; }
     r.procMode = S.rectifyMode; r.devMode = S.rectifyMode;

@@ -44,6 +44,13 @@ document.addEventListener('click', e => {
     case 'pickSystem': openPickSheet('选择所属系统', 'system', SYSTEMS); return;
     case 'pickType': openPickSheet('选择申请类型', 'rtype', ['问题', '需求']); return;
     case 'pickTerminal': openPickSheet('选择使用终端', 'terminal', ['PC端', '移动端']); return;
+    case 'procHandlerList': {
+      const row = $('#mProcListRow');
+      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+      return;
+    }
+    case 'setProcHandler':
+      S.procHandler = val; paintProcHandlers('内部开发'); return;
     case 'rdDevList': {
       const row = $('#rdDevRow');
       if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
