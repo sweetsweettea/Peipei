@@ -63,11 +63,11 @@ function viewDetail() {
             <div><small>申请人</small><b>${nameOf(r.applicant)} · ${esc(r.dept)}</b></div>
             <div><small>申请类型</small><b>${esc(r.type)}</b></div>
             <div><small>所属系统</small><b>${esc(r.system)}</b></div>
-            <div><small>紧急程度</small><b>${priTag(r.priority)}</b></div>
+            <div><small>使用终端</small><b>${esc(r.terminal || '—')}</b></div>
             <div><small>提交时间</small><b style="font-size:11.5px">${md(r.created)}</b></div>
             <div><small>期望完成</small><b style="font-size:11.5px">${esc(r.expect || '—')}</b></div>
             <div><small>责任人</small><b>${t ? nameOf(t.handler) : (r.fixerId ? nameOf(r.fixerId) : '待分派')}</b></div>
-            <div><small>使用终端</small><b>${esc(r.terminal || '—')}</b></div>
+            <div><small>紧急程度</small><b>${priTag(r.priority)}</b></div>
           </div>
         </section>
 

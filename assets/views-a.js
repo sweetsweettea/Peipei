@@ -96,17 +96,17 @@ function viewNew() {
             <span>${f.system ? esc(f.system) : '请选择'}</span>${ic('chev', 'dchev')}
           </button>
         </div>
-        <div class="frow" style="align-items:flex-start;padding-top:8px;padding-bottom:8px">
-          <label style="padding-top:5px">紧急程度<i>*</i></label>
-          <div class="seg plain pri-opt" style="flex:1">
-            ${['普通', '一般', '紧急', '非常紧急'].map(p => `<button class="${f.priority === p ? 'on' : ''}" data-act="priority" data-val="${p}">${p}</button>`).join('')}
-          </div>
-        </div>
         <div class="frow ${e.terminal ? 'bad' : ''}">
           <label>使用终端<i>*</i></label>
           <button class="pick ${f.terminal ? '' : 'ph'}" data-act="pickTerminal">
             <span>${f.terminal ? esc(f.terminal) : '请选择'}</span>${ic('chev', 'dchev')}
           </button>
+        </div>
+        <div class="frow" style="align-items:flex-start;padding-top:8px;padding-bottom:8px">
+          <label style="padding-top:5px">紧急程度<i>*</i></label>
+          <div class="seg plain pri-opt" style="flex:1">
+            ${['普通', '一般', '紧急', '非常紧急'].map(p => `<button class="${f.priority === p ? 'on' : ''}" data-act="priority" data-val="${p}">${p}</button>`).join('')}
+          </div>
         </div>
         <div class="frow">
           <label>期望完成</label>
