@@ -112,6 +112,7 @@ document.addEventListener('click', e => {
       const note = $('#mNote');
       if (note && el.dataset.group === 'review') note.placeholder = val === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）';
       if (note && el.dataset.group === 'verify') note.placeholder = val === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）';
+      if (el.dataset.group === 'verify' && S.closeAfterVerify && $('#mVerifySubmit')) $('#mVerifySubmit').textContent = val === 'pass' ? '关闭并生成知识卡' : '提交复测';
       if (el.dataset.group === 'rdreview') {
         const pass = val === 'pass';
         if ($('#rdPass')) $('#rdPass').style.display = pass ? 'block' : 'none';

@@ -6,9 +6,7 @@ const NOW_S = '2026-12-25 10:30';
 const P = {
   zhangwei:{name:'张伟', dept:'信息企管中心', roles:['提报人','审核人员'], color:'#2f6fde'},
   guolili:{name:'郭丽丽', dept:'信息化管理部', roles:['评审负责人'], color:'#7c5ce0'},
-  maqinghai:{name:'马庆海', dept:'信息化管理部', roles:['业务系统负责人','知识管理员'], color:'#0f9b8e'},
-  wangqian:{name:'王倩', dept:'系统运维组', roles:['整改负责人'], color:'#c47b0a'},
-  cuiyiqi:{name:'崔亦琦', dept:'质量保障组', roles:['复测人员'], color:'#2f6fde'},
+  maqinghai:{name:'马庆海', dept:'信息化管理部', roles:['业务系统负责人','知识管理员','复测人员'], color:'#0f9b8e'},
   zhangpeng:{name:'张鹏', dept:'信息企管中心', roles:['提报人'], color:'#5b6b85'},
   liulei:{name:'刘磊', dept:'仓储部', roles:['提报人'], color:'#5b6b85'},
   chenming:{name:'陈明', dept:'数据开发组', roles:['整改负责人'], color:'#5b6b85'},
@@ -21,7 +19,7 @@ const P = {
 };
 /* 厂归属与初审负责人（各厂信息化负责人） */
 const FACTORY_OF = {
-  zhangwei:'中融新大', guolili:'中融新大', maqinghai:'中融新大', wangqian:'冶金', cuiyiqi:'新沙',
+  zhangwei:'中融新大', guolili:'中融新大', maqinghai:'中融新大', chenming:'冶金',
   zhangpeng:'新沙', liulei:'新沙', chenming:'中融新大', zhaolei:'冶金',
   daichuanliang:'中融新大', caoshu:'新沙', linhao:'新沙', gaoyuan:'冶金', zhoumin:'中融新大',
 };
@@ -29,7 +27,7 @@ const FCFG = { '新沙':'linhao', '冶金':'gaoyuan', '中融新大':'zhoumin' }
 const REVIEWER_ID = 'guolili';   // 需求评审负责人
 const SYS_OWNER = 'maqinghai';   // 业务系统负责人
 /* 可切换的演示身份 */
-const IDENTITIES = ['zhangwei','guolili','maqinghai','wangqian','cuiyiqi','daichuanliang','caoshu','linhao','gaoyuan','zhoumin'];
+const IDENTITIES = ['zhangwei','guolili','maqinghai','chenming','daichuanliang','caoshu','linhao','gaoyuan','zhoumin'];
 
 /* 申请类型字典 */
 const TYPES = {
@@ -42,7 +40,7 @@ const TYPES = {
 };
 const SYSTEMS = ['企业门户','移动审批','中融云App','生产管理系统','物流看板','数据中台','合同管理','SRM采购','统一权限平台','经营分析平台','WMS仓储','安全管理','调研问卷'];
 const DEPTS = ['信息化管理部','系统运维组','数据开发组','应用开发组','网络与安全组'];
-const FIXERS = ['wangqian','chenming','zhaolei'];
+const FIXERS = ['chenming','zhaolei'];
 const DEV_STAFF = ['daichuanliang','caoshu'];
 const HINTS = ['当前遇到的问题','希望实现的功能','预期达到的效果','是否有参考资料'];
 
@@ -79,7 +77,7 @@ const requests = [
     dept:'物流部', applicant:'zhangwei', priority:'紧急', status:'PENDING_REVIEW',
     desc:'当前物流看板仅展示运量与在途情况，缺少运输成本维度。希望新增按承运商、线路、车型三个维度的成本分析，支持月度趋势对比与异常成本标记，便于每月运输例会直接使用。',
     expect:'2026-12-30', due:'2026-12-26 18:00', created:'2026-12-23 09:12', updated:'2026-12-23 09:12',
-    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[{name:'运输成本指标说明.xlsx', size:'186KB'},{name:'看板原型.png', size:'742KB'}],
     times:{submit:'2026-12-23 09:12'},
     notes:{submit:'需求已提交，等待信息化评审'}
@@ -89,18 +87,18 @@ const requests = [
     dept:'生产部', applicant:'zhangwei', priority:'非常紧急', status:'IN_PROGRESS',
     desc:'设备运行数据已在系统中留存，但缺少汇总报表。需按产线、设备类型统计开机率、故障停机时长与 OEE，支持按日/周导出，作为设备管理考核依据。',
     expect:'2026-12-26', due:'2026-12-24 18:00', created:'2026-12-18 14:05', updated:'2026-12-24 09:30',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'wangqian', verifierId:'cuiyiqi', assignDept:'系统运维组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'maqinghai', assignDept:'系统运维组',
     files:[{name:'设备OEE口径.docx', size:'92KB'}],
     times:{submit:'2026-12-18 14:05', review:'2026-12-18 16:20', assign:'2026-12-19 09:40', accept:'2026-12-19 14:10'},
     notes:{submit:'产线设备考核亟需该报表', review:'需求合理，具备实施条件，同意分派', assign:'由系统运维组承接，优先保障产线考核节点', accept:'已确认接单，进入数据口径核对'},
-    extra:[{node:'整改处理', op:'wangqian', act:'进展反馈', res:'处理中', note:'已完成开机率口径核对，故障停机数据存在缺失，正在补充采集规则', at:'2026-12-24 09:30'}]
+    extra:[{node:'整改处理', op:'chenming', act:'进展反馈', res:'处理中', note:'已完成开机率口径核对，故障停机数据存在缺失，正在补充采集规则', at:'2026-12-24 09:30'}]
   },
   {
     id:'r3', no:'XQ20261225003', title:'门户附件预览偶发失败', type:'系统问题', system:'企业门户',
-    dept:'信息企管中心', applicant:'wangqian', priority:'一般', status:'PENDING_ASSIGN',
+    dept:'信息企管中心', applicant:'chenming', priority:'一般', status:'PENDING_ASSIGN',
     desc:'企业门户部分 Word、PDF 附件在移动端点击预览时偶发白屏，刷新后可恢复。近一周约 20 起反馈，影响日常流程审批查看附件。',
     expect:'2026-12-28', due:'2026-12-27 18:00', created:'2026-12-24 10:36', updated:'2026-12-24 15:02',
-    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[{name:'预览失败截图.png', size:'318KB'}],
     times:{submit:'2026-12-24 10:36', review:'2026-12-24 15:02'},
     notes:{submit:'已复现，附移动端截图', review:'确认为缺陷，转分类处理'}
@@ -110,7 +108,7 @@ const requests = [
     dept:'信息企管中心', applicant:'zhangpeng', priority:'普通', status:'PENDING_ACCEPT',
     desc:'现场作业审批需在移动端完成签字确认，希望审批页支持手写签名并写入审批记录，签名图片可随审批单一同归档。',
     expect:'2027-01-08', due:'2026-12-25 18:00', created:'2026-12-22 11:20', updated:'2026-12-23 10:10',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'wangqian', verifierId:'cuiyiqi', assignDept:'系统运维组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'maqinghai', assignDept:'系统运维组',
     files:[],
     times:{submit:'2026-12-22 11:20', review:'2026-12-22 15:30', assign:'2026-12-23 10:10'},
     notes:{submit:'现场审批场景刚需', review:'同意实施，按标准功能新增处理', assign:'由系统运维组承接，计划 1 月初完成'}
@@ -120,7 +118,7 @@ const requests = [
     dept:'财务部', applicant:'zhangwei', priority:'紧急', status:'PENDING_VERIFY',
     desc:'合同台账导出 Excel 后金额列变为文本格式，无法直接求和，需财务手工转换。影响月度合同台账汇总，希望修复导出格式。',
     expect:'2026-12-26', due:'2026-12-26 18:00', created:'2026-12-20 08:50', updated:'2026-12-24 17:40',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'zhaolei', verifierId:'cuiyiqi', assignDept:'应用开发组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'zhaolei', verifierId:'maqinghai', assignDept:'应用开发组',
     files:[{name:'导出样例.xlsx', size:'64KB'}],
     times:{submit:'2026-12-20 08:50', review:'2026-12-20 11:00', assign:'2026-12-20 16:30', accept:'2026-12-21 09:00', rectify:'2026-12-24 17:40'},
     notes:{submit:'影响月度台账汇总', review:'缺陷明确，转分类', assign:'应用开发组修复导出模板', accept:'已接单', verify:'导出金额已按数值格式输出，待财务确认'},
@@ -128,10 +126,10 @@ const requests = [
   },
   {
     id:'r6', no:'XQ20261225006', title:'中融云App消息推送到达率低', type:'功能优化', system:'中融云App',
-    dept:'信息企管中心', applicant:'wangqian', priority:'一般', status:'PENDING_REVIEW',
+    dept:'信息企管中心', applicant:'chenming', priority:'一般', status:'PENDING_REVIEW',
     desc:'近两周移动端审批消息推送到达率约 72%，部分用户需手动进入待办才发现新任务。希望排查推送通道并优化重试机制，目标到达率 95% 以上。',
     expect:'2026-12-31', due:'2026-12-24 18:00', created:'2026-12-19 13:10', updated:'2026-12-19 13:10',
-    reviewerId:'zhangwei', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'zhangwei', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[{name:'推送到达率统计.xlsx', size:'121KB'}],
     times:{submit:'2026-12-19 13:10'},
     notes:{submit:'已整理两周到达率数据'}
@@ -141,7 +139,7 @@ const requests = [
     dept:'生产部', applicant:'zhangwei', priority:'普通', status:'COMPLETED',
     desc:'将水、电、气能耗数据接入运营看板，按车间与班次展示单位能耗趋势，支撑节能考核。',
     expect:'2026-12-22', due:null, created:'2026-12-10 09:20', updated:'2026-12-22 16:10',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'cuiyiqi', assignDept:'数据开发组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'maqinghai', assignDept:'数据开发组',
     files:[{name:'能耗指标清单.xlsx', size:'58KB'}],
     times:{submit:'2026-12-10 09:20', review:'2026-12-10 14:00', assign:'2026-12-11 09:30', accept:'2026-12-11 15:00', rectify:'2026-12-20 17:20', verify:'2026-12-22 10:00', close:'2026-12-22 16:10'},
     notes:{submit:'节能考核需要', review:'实施方案清晰，同意', assign:'数据开发组承接', accept:'已接单', verify:'看板数据与能耗抄表一致，验收通过', close:'复测通过，自动关闭归档'},
@@ -171,7 +169,7 @@ const requests = [
     dept:'财务部', applicant:'zhangwei', priority:'紧急', status:'REWORK',
     desc:'经营分析平台导出年度报表时经常 30 秒超时失败，希望优化异步导出与进度提示，支持大报表后台生成后下载。',
     expect:'2026-12-30', due:'2026-12-26 18:00', created:'2026-12-17 10:40', updated:'2026-12-23 10:20',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'wangqian', verifierId:'cuiyiqi', assignDept:'系统运维组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'maqinghai', assignDept:'系统运维组',
     files:[{name:'超时日志.txt', size:'23KB'}],
     times:{submit:'2026-12-17 10:40', review:'2026-12-17 15:00', assign:'2026-12-18 09:20', accept:'2026-12-18 11:00', rectify:'2026-12-22 16:00', reject:'2026-12-23 10:20'},
     notes:{submit:'月度结账前必须解决', review:'同意优化', assign:'系统运维组承接', accept:'已接单', reject:'异步导出已生效，但 5 万行以上报表仍超时，导出进度提示缺失，退回继续整改', verify:'部分场景未覆盖'},
@@ -183,7 +181,7 @@ const requests = [
     dept:'仓储部', applicant:'liulei', priority:'一般', status:'PENDING_ASSIGN',
     desc:'库存低于安全库存时仅有系统内提醒，仓管人员外出时无法及时响应。希望增加短信通知，按仓库维度配置接收人。',
     expect:'2027-01-05', due:'2026-12-28 18:00', created:'2026-12-23 15:45', updated:'2026-12-24 09:20',
-    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[],
     times:{submit:'2026-12-23 15:45', review:'2026-12-24 09:20'},
     notes:{submit:'库房响应时效需提升', review:'需求合理，转分类'}
@@ -193,7 +191,7 @@ const requests = [
     dept:'安环部', applicant:'liulei', priority:'普通', status:'PENDING_VERIFY',
     desc:'安全巡检目前使用纸质表格，希望移动端录入巡检记录，支持拍照、隐患登记与整改跟踪。',
     expect:'2026-12-27', due:'2026-12-27 18:00', created:'2026-12-14 08:30', updated:'2026-12-24 11:30',
-    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'cuiyiqi', assignDept:'数据开发组',
+    reviewerId:'guolili', dispatcherId:'maqinghai', fixerId:'chenming', verifierId:'maqinghai', assignDept:'数据开发组',
     files:[],
     times:{submit:'2026-12-14 08:30', review:'2026-12-14 13:10', assign:'2026-12-15 09:00', accept:'2026-12-15 10:30', rectify:'2026-12-24 11:30'},
     notes:{submit:'纸质单据不便归档', review:'同意实施', assign:'数据开发组承接', accept:'已接单', verify:'已上线巡检录入与隐患跟踪，待安环部验收'},
@@ -204,17 +202,17 @@ const requests = [
     dept:'物流部', applicant:'zhangpeng', priority:'非常紧急', status:'PENDING_REVIEW',
     desc:'运输费用结算依赖人工比对运单与结算单，每月约 3 人天。希望实现运单、运价、结算单自动核对并输出差异清单。',
     expect:'2026-12-31', due:'2026-12-25 18:00', created:'2026-12-21 09:00', updated:'2026-12-21 09:00',
-    reviewerId:'zhangwei', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'zhangwei', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[{name:'对账规则说明.docx', size:'133KB'}],
     times:{submit:'2026-12-21 09:00'},
     notes:{submit:'月末结算前需完成评估'}
   },
   {
     id:'r14', no:'XQ20261225014', title:'食堂满意度调研结果看板', type:'数据报表', system:'调研问卷',
-    dept:'行政部', applicant:'wangqian', priority:'普通', status:'REJECTED',
+    dept:'行政部', applicant:'chenming', priority:'普通', status:'REJECTED',
     desc:'希望为食堂调研问卷增加结果看板，展示满意度分布与意见词云。',
     expect:'2026-12-24', due:null, created:'2026-12-13 10:20', updated:'2026-12-14 10:30',
-    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'cuiyiqi',
+    reviewerId:'guolili', dispatcherId:'maqinghai', verifierId:'maqinghai',
     files:[],
     times:{submit:'2026-12-13 10:20', review:'2026-12-14 10:30'},
     notes:{submit:'行政部门季度调研需要', review:'问卷系统已内置结果统计，与本次需求重复，建议直接使用现有统计功能，暂不单独立项'}

@@ -310,7 +310,7 @@ function submitDeliver(id) {
   r.rectify = { summary: prev + '交付：' + note, actual: '交付完成，已进入测试阶段', mode: '开发交付', files };
   r.times.dev = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
   closeLayer(); render();
-  toast(`已提交，进入测试阶段，已通知复测人员 ${nameOf(r.verifierId || 'cuiyiqi')}`);
+  toast(`已提交，进入测试阶段，已通知复测人员 ${nameOf(r.verifierId || 'maqinghai')}`);
 }
 
 /* ---------- 整改提交 ---------- */
@@ -388,6 +388,9 @@ function submitRectify(id) {
 /* ---------- 复测 ---------- */
 function sheetVerify(r, preset) {
   S.seg.verify = preset;
+  const isIssue = r.type === '问题';
+  S.closeAfterVerify = isIssue;
+  const btnText = isIssue && preset === 'pass' ? '关闭并生成知识卡' : '提交复测';
   openSheet('复测验证', `<div class="sform">
       <div class="sfrow"><label>复测结果<i>*</i></label><div class="cf">
         <div class="seg">
@@ -396,7 +399,7 @@ function sheetVerify(r, preset) {
         </div>
       </div></div>
       <div class="sfrow"><label>验证意见</label><div class="cf"><textarea id="mNote" rows="3" placeholder="${preset === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）'}"></textarea></div></div>
-    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}">提交复测</button>`);
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}" id="mVerifySubmit">${btnText}</button>`);
 }
 function submitVerify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -409,6 +412,22 @@ function submitVerify(id) {
   } else {
     r.times.verify = NOW_S; r.times.close = NOW_S; r.notes.verify = note || '复测通过，符合需求验收标准';
     r.status = 'COMPLETED'; r.due = null; r.completedAt = NOW_S;
+    if (S.closeAfterVerify) {
+      const cause = (r.rectify && r.rectify.summary) || '';
+      const result = r.notes.dev || (r.rectify && r.rectify.actual) || note || '验证通过，问题已解决';
+      const files = (r.rectify && r.rectify.files) || [];
+      r.notes.close = '复测通过，申请已关闭并自动生成知识卡';
+      knowledge.unshift({
+        id: newId('k'), title: r.title, cat: '故障处理', system: r.system,
+        tags: ['问题处理', '知识卡'], views: 0, helpful: 0, updated: NOW_S, publisher: S.identity,
+        summary: String(result).slice(0, 50),
+        body: [`问题现象：${r.desc || r.title}`, cause ? `原因分析：${cause}` : '原因分析：见原申请处理记录', `处理结果：${result}`],
+        steps: ['参照原申请描述确认问题现象', '按原因分析排查相关配置与日志', '按处理结果执行并验证效果'],
+        files: (r.files || []).concat(files), status: 'published',
+      });
+      closeLayer(); render(); toast('复测通过，申请已关闭并生成知识卡');
+      return;
+    }
     closeLayer(); render(); toast('复测通过，申请已关闭归档');
   }
 }
