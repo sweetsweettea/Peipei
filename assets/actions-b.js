@@ -240,11 +240,13 @@ function exportReqSheet(id) {
 /* ---------- 开发安排 ---------- */
 function sheetDevPlan(r) {
   const inner = r.devMode !== '外部开发';
+  const needOwner = !inner && r.type !== '问题';
   const people = Array.from(new Set([...(FIXERS || []), ...(DEV_STAFF || [])]));
-  openSheet(inner ? '开发安排' : '外部开发登记', `<div class="sform">
-      ${inner ? '' : `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf">
+  openSheet(inner || r.type === '问题' ? '开发安排' : '外部开发登记', `<div class="sform">
+      ${needOwner ? `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf">
         <select id="mOwner">${people.map(f => `<option value="${f}" ${r.extOwner === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
-      </div></div>`}
+      </div></div>` : ''}
+      ${!inner && r.type === '问题' ? `<div class="sfrow"><label>处理人</label><div class="cf"><div class="note">${P[r.fixerId] ? P[r.fixerId].name + ' · ' + P[r.fixerId].dept : '—'}</div></div></div>` : ''}
       <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mDevDue', '2027-01-08', 'min="2026-12-26"')}</div></div>
       ${inner ? `<div class="sfrow"><label>开发说明<i>*</i></label><div class="cf"><textarea id="mDevNote" rows="3" placeholder="说明开发方案、范围与所需配合"></textarea></div></div>` : `<div class="sfrow"><label>跟踪说明</label><div class="cf"><div class="note">外部开发由整改负责人全程跟踪进度</div></div></div>`}
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDevPlan" data-id="${r.id}">提交</button>`);
@@ -259,11 +261,12 @@ function submitDevPlan(id) {
     if (!note) { toast('请填写开发说明'); return; }
     r.devPlan = { due, note };
     r.notes.devplan = `${P[r.devAssignee || r.fixerId].name} · 预计 ${due}；${note}`;
+    r.devAssignee = r.devAssignee || r.fixerId;
   } else {
-    const owner = $('#mOwner').value;
+    const owner = ($('#mOwner') && $('#mOwner').value) || r.extOwner || r.fixerId;
     r.extOwner = owner;
     r.devPlan = { due, owner };
-    r.fixerId = r.ownerFixer || r.fixerId;
+    if (r.type !== '问题') r.fixerId = r.ownerFixer || r.fixerId;
     r.notes.devplan = `外部开发 · 责任人 ${P[owner].name} · 预计 ${due}`;
   }
   r.times.devplan = NOW_S; r.due = due + ' 18:00';
@@ -353,11 +356,11 @@ function submitRectify(id) {
     r.procMode = S.rectifyMode; r.devMode = S.rectifyMode;
     r.fixerId = handler;
     r.extOwner = S.rectifyMode === '外部开发' ? handler : null;
-    r.rectify = { summary: desc, actual: '已进入' + S.rectifyMode + '，按进度同步交付', mode: S.rectifyMode };
+    r.rectify = { summary: desc, actual: '已进入' + S.rectifyMode + '，待处理人填写开发安排', mode: S.rectifyMode };
     r.notes.rectify = `${S.rectifyMode} · 处理人 ${P[handler].name}；整改说明：${desc}`;
-    r.times.rectify = NOW_S; r.status = 'DEVELOPING'; r.due = dueIn(120); r.updated = NOW_S;
+    r.times.rectify = NOW_S; r.status = 'RD_ASSIGN'; r.due = dueIn(48); r.updated = NOW_S;
     closeLayer(); render();
-    toast(`${S.rectifyMode}已提交，由${P[handler].name}同步进度`);
+    toast(`${S.rectifyMode}已提交，请${P[handler].name}填写开发安排`);
     return;
   }
   if (issue && S.rectifyMode === '自行处理') {

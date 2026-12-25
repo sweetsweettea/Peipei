@@ -521,3 +521,5 @@ html.ios input,html.ios select,html.ios textarea{font-size:16px}
 .osys .ico{width:14px;height:14px;color:#2f6fde}
 /* 需求描述占位与标题占位同色 */
 .ta::placeholder{color:#b3bdcb}
+/* 抽屉字段标题单行显示 */
+.sfrow > label{width:74px;white-space:nowrap}
