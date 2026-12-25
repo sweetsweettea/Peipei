@@ -14,7 +14,7 @@ function handleDo(doName, id, val) {
     case 'research': return sheetResearch(r);
     case 'rdreview': return sheetRdReview(r);
     case 'devplan': return sheetDevPlan(r);
-    case 'rectify': return (r.type === '需求' && r.status === 'DEVELOPING') ? sheetDeliver(r) : sheetRectify(r);
+    case 'rectify': return r.status === 'DEVELOPING' ? sheetDeliver(r) : sheetRectify(r);
     case 'verify': return sheetVerify(r, val || 'pass');
     case 'delay': return sheetDelay(r);
     case 'withdraw':
