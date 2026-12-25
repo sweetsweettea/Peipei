@@ -44,6 +44,18 @@ document.addEventListener('click', e => {
     case 'pickSystem': openPickSheet('选择所属系统', 'system', SYSTEMS); return;
     case 'pickType': openPickSheet('选择申请类型', 'rtype', ['问题', '需求']); return;
     case 'pickTerminal': openPickSheet('选择使用终端', 'terminal', ['PC端', '移动端']); return;
+    case 'rdDevList': {
+      const row = $('#rdDevRow');
+      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+      return;
+    }
+    case 'setRdDev': {
+      S.rdDev = val;
+      const b = $('#mDevPick');
+      if (b) { b.classList.remove('ph'); b.innerHTML = `<span>${esc(P[val].name)} · ${esc(P[val].dept)}</span>${ic('chev', 'dchev')}`; }
+      const row = $('#rdDevRow'); if (row) row.style.display = 'none';
+      return;
+    }
     case 'setPick':
       S.new[el.dataset.field] = val; delete S.new.err[el.dataset.field]; closeLayer(); render(); return;
     case 'hint': {

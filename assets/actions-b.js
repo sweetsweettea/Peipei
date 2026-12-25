@@ -140,7 +140,7 @@ function submitResearch(id) {
 
 /* ---------- 需求评审 ---------- */
 function sheetRdReview(r) {
-  S.seg.rdreview = 'pass'; S.seg.devassign = '内部开发';
+  S.seg.rdreview = 'pass'; S.seg.devassign = '内部开发'; S.rdDev = '';
   openSheet('需求评审', `<div class="sform">
       <div class="sfrow"><label>评审意见<i>*</i></label><div class="cf">
         <div class="seg">
@@ -156,7 +156,11 @@ function sheetRdReview(r) {
           </div>
         </div></div>
         <div class="sfrow" id="rdInner"><label>开发人员<i>*</i></label><div class="cf">
-          <select id="mDev">${DEV_STAFF.map(f => `<option value="${f}">${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
+          <button class="pick ph" id="mDevPick" data-act="rdDevList"><span>请选择</span>${ic('chev', 'dchev')}</button>
+        </div></div>
+        <div class="sfrow" id="rdDevRow" style="display:none"><div class="cf">
+          <div class="osys-list">${DEV_STAFF.map(f => `<button class="osys" data-act="setRdDev" data-val="${f}">
+            <span>${P[f].name} · ${P[f].dept}</span></button>`).join('')}</div>
         </div></div>
         <div class="sfrow" id="rdOuter" style="display:none"><label>需求申请单</label><div class="cf">
           <button class="up-link" data-act="exportReq" data-id="${r.id}">${ic('file')}打印/导出需求申请单</button>
@@ -182,7 +186,8 @@ function submitRdReview(id) {
   const way = S.seg.devassign;
   let dev = null;
   if (way === '内部开发') {
-    dev = $('#mDev').value;
+    dev = S.rdDev;
+    if (!dev) { toast('请选择开发人员'); return; }
     r.devAssignee = dev; r.fixerId = dev;
     r.notes.rdreview = `评审通过 · 内部开发（${P[dev].name}）` + (note ? `；${note}` : '');
   } else {
