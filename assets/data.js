@@ -17,7 +17,7 @@ const P = {
   caoshu:{name:'曹树', dept:'数据开发组', roles:['开发人员'], color:'#7c5ce0'},
 };
 /* 可切换的演示身份 */
-const IDENTITIES = ['zhangwei','guolili','maqinghai','wangqian','cuiyiqi'];
+const IDENTITIES = ['zhangwei','guolili','maqinghai','wangqian','cuiyiqi','daichuanliang','caoshu'];
 
 /* 申请类型字典 */
 const TYPES = {
