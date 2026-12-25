@@ -328,7 +328,7 @@ function sheetRectifyIssue(r) {
         <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">关闭申请并自动生成知识卡</div></div></div>
       </div>
       <div id="mOut" style="display:none">
-        <div class="sfrow"><label>处理人<i>*</i></label><div class="cf"><select id="mHandler"></select></div></div>
+        <div class="sfrow"><label id="mLbl">处理人<i>*</i></label><div class="cf" id="mHandlerBox"><select id="mHandler"></select></div></div>
         <div class="sfrow"><label>整改说明<i>*</i></label><div class="cf"><textarea id="mDesc" rows="3" placeholder="说明整改方案、范围与要求"></textarea></div></div>
         <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">提交后由处理人同步处理进度，完成后提交交付</div></div></div>
       </div>
@@ -336,10 +336,16 @@ function sheetRectifyIssue(r) {
   paintProcHandlers('自行处理');
 }
 function paintProcHandlers(mode) {
-  const sel = $('#mHandler');
-  if (!sel) return;
-  const list = mode === '内部开发' ? DEV_STAFF : [SYS_OWNER, ...FIXERS];
-  sel.innerHTML = list.map(f => `<option value="${f}">${P[f].name} · ${P[f].dept}</option>`).join('');
+  const box = $('#mHandlerBox'), lbl = $('#mLbl');
+  if (!box || !lbl) return;
+  if (mode === '外部开发') {
+    const me = P[S.identity] || P[SYS_OWNER];
+    lbl.innerHTML = '进度负责人<i>*</i>';
+    box.innerHTML = `<div class="note" style="line-height:30px;text-align:right;color:#1f2937">${me.name} · ${me.dept}</div>`;
+    return;
+  }
+  lbl.innerHTML = '处理人<i>*</i>';
+  box.innerHTML = `<select id="mHandler"><option value="">请选择</option>${DEV_STAFF.map(f => `<option value="${f}">${P[f].name} · ${P[f].dept}</option>`).join('')}</select>`;
 }
 function submitRectify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -349,7 +355,9 @@ function submitRectify(id) {
     if (handler) r.fixerId = handler;
   }
   if (issue && S.rectifyMode !== '自行处理') {
-    const handler = $('#mHandler').value, desc = ($('#mDesc').value || '').trim();
+    const desc = ($('#mDesc').value || '').trim();
+    const handler = S.rectifyMode === '外部开发' ? S.identity : ($('#mHandler') ? $('#mHandler').value : '');
+    if (!handler) { toast('请选择处理人'); return; }
     if (!desc) { toast('请填写整改说明'); return; }
     r.procMode = S.rectifyMode; r.devMode = S.rectifyMode;
     r.fixerId = handler;
