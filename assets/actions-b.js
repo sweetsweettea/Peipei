@@ -139,35 +139,37 @@ function submitResearch(id) {
 }
 
 /* ---------- 需求评审 ---------- */
-function sheetRdReview(r) {
-  S.seg.rdreview = 'pass'; S.seg.devassign = '内部开发'; S.rdDev = '';
+function sheetRdReview(r, pre) {
+  const p = pre || {};
+  S.curReqId = r.id;
+  S.seg.rdreview = p.res || 'pass';
+  S.seg.devassign = p.way || '内部开发';
+  if (p.dev !== undefined) S.rdDev = p.dev;
+  const pass = S.seg.rdreview === 'pass', inner = S.seg.devassign === '内部开发';
+  const dev = S.rdDev;
   openSheet('需求评审', `<div class="sform">
       <div class="sfrow"><label>评审意见<i>*</i></label><div class="cf">
         <div class="seg">
-          <button class="on" data-act="seg" data-group="rdreview" data-val="pass">通过</button>
-          <button data-act="seg" data-group="rdreview" data-val="reject">驳回</button>
+          <button class="${pass ? 'on' : ''}" data-act="seg" data-group="rdreview" data-val="pass">通过</button>
+          <button class="${pass ? '' : 'on'}" data-act="seg" data-group="rdreview" data-val="reject">驳回</button>
         </div>
       </div></div>
-      <div id="rdPass">
+      <div id="rdPass" style="display:${pass ? 'block' : 'none'}">
         <div class="sfrow"><label>开发分配<i>*</i></label><div class="cf">
           <div class="seg">
-            <button class="on" data-act="seg" data-group="devassign" data-val="内部开发">内部开发</button>
-            <button data-act="seg" data-group="devassign" data-val="外部开发">外部开发</button>
+            <button class="${inner ? 'on' : ''}" data-act="seg" data-group="devassign" data-val="内部开发">内部开发</button>
+            <button class="${inner ? '' : 'on'}" data-act="seg" data-group="devassign" data-val="外部开发">外部开发</button>
           </div>
         </div></div>
-        <div class="sfrow" id="rdInner"><label>开发人员<i>*</i></label><div class="cf">
-          <button class="pick ph" id="mDevPick" data-act="rdDevList"><span>请选择</span>${ic('chev', 'dchev')}</button>
+        <div class="sfrow" id="rdInner" style="display:${inner ? 'flex' : 'none'}"><label>开发人员<i>*</i></label><div class="cf">
+          <button class="pick ${dev ? '' : 'ph'}" id="mDevPick" data-act="rdDevPick" data-id="${r.id}"><span>${dev ? P[dev].name + ' · ' + P[dev].dept : '请选择'}</span>${ic('chev', 'dchev')}</button>
         </div></div>
-        <div class="sfrow" id="rdDevRow" style="display:none"><div class="cf">
-          <div class="osys-list">${DEV_STAFF.map(f => `<button class="osys" data-act="setRdDev" data-val="${f}">
-            <span>${P[f].name} · ${P[f].dept}</span></button>`).join('')}</div>
-        </div></div>
-        <div class="sfrow" id="rdOuter" style="display:none"><label>需求申请单</label><div class="cf">
+        <div class="sfrow" id="rdOuter" style="display:${inner ? 'none' : 'flex'}"><label>需求申请单</label><div class="cf">
           <button class="up-link" data-act="exportReq" data-id="${r.id}">${ic('file')}打印/导出需求申请单</button>
         </div></div>
       </div>
-      <div id="rdReject" style="display:none">
-        <div class="sfrow"><label>审核意见<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="请填写驳回原因"></textarea></div></div>
+      <div id="rdReject" style="display:${pass ? 'none' : 'block'}">
+        <div class="sfrow"><label>审核意见<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="请填写驳回原因">${esc(p.note || '')}</textarea></div></div>
       </div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRdReview" data-id="${r.id}">提交评审</button>`);
 }
@@ -320,49 +322,52 @@ function submitDeliver(id) {
 
 /* ---------- 整改提交 ---------- */
 /* 问题类：处理方式 + 处理人 + 整改说明；自行处理关闭并生成知识卡 */
-function sheetRectifyIssue(r) {
-  S.rectifyMode = '自行处理'; S.procHandler = '';
+function sheetRectifyIssue(r, pre) {
+  const p = pre || {};
+  S.curReqId = r.id;
+  const mode = p.mode || '自行处理';
+  S.rectifyMode = mode; S.procHandler = p.handler || '';
   const modes = ['自行处理', '内部开发', '外部开发'];
   openSheet('提交整改', `<div class="sform">
       <div class="sfrow"><label>处理方式<i>*</i></label><div class="cf">
-        <div class="seg" id="mMode">${modes.map(m => `<button class="${m === S.rectifyMode ? 'on' : ''}" data-act="rectifyMode" data-val="${m}">${m}</button>`).join('')}</div>
+        <div class="seg" id="mMode">${modes.map(m => `<button class="${m === mode ? 'on' : ''}" data-act="rectifyMode" data-val="${m}">${m}</button>`).join('')}</div>
       </div></div>
-      <div id="mSelf">
-        <div class="sfrow"><label>原因分析<i>*</i></label><div class="cf"><textarea id="mCause" rows="3" placeholder="说明问题根因与影响范围"></textarea></div></div>
-        <div class="sfrow"><label>处理结果<i>*</i></label><div class="cf"><textarea id="mResult" rows="3" placeholder="说明处理动作与最终结果"></textarea></div></div>
+      <div id="mSelf" style="display:${mode === '自行处理' ? 'block' : 'none'}">
+        <div class="sfrow"><label>原因分析<i>*</i></label><div class="cf"><textarea id="mCause" rows="3" placeholder="说明问题根因与影响范围">${esc(p.cause || '')}</textarea></div></div>
+        <div class="sfrow"><label>处理结果<i>*</i></label><div class="cf"><textarea id="mResult" rows="3" placeholder="说明处理动作与最终结果">${esc(p.result || '')}</textarea></div></div>
         <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">关闭申请并自动生成知识卡</div></div></div>
       </div>
-      <div id="mOut" style="display:none">
-        <div class="sfrow"><label id="mLbl">处理人<i>*</i></label><div class="cf" id="mHandlerBox"><button class="pick ph" id="mHandlerPick" data-act="procHandlerList"><span>请选择</span>${ic('chev', 'dchev')}</button></div></div>
-        <div class="sfrow" id="mProcListRow" style="display:none"><div class="cf">
-          <div class="osys-list" id="mProcList"></div>
-        </div></div>
-        <div class="sfrow"><label>整改说明<i>*</i></label><div class="cf"><textarea id="mDesc" rows="3" placeholder="说明整改方案、范围与要求"></textarea></div></div>
+      <div id="mOut" style="display:${mode === '自行处理' ? 'none' : 'block'}">
+        <div class="sfrow"><label id="mLbl">处理人<i>*</i></label><div class="cf" id="mHandlerBox"></div></div>
+        <div class="sfrow"><label>整改说明<i>*</i></label><div class="cf"><textarea id="mDesc" rows="3" placeholder="说明整改方案、范围与要求">${esc(p.desc || '')}</textarea></div></div>
         <div class="sfrow"><label>下一步</label><div class="cf"><div class="note" id="mNextNote">提交后由进度负责人同步处理进度，完成后提交交付</div></div></div>
       </div>
-    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}" id="mSubmit">关闭并生成知识卡</button>`);
-  paintProcHandlers('自行处理');
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}" id="mSubmit">${mode === '自行处理' ? '关闭并生成知识卡' : '提交整改'}</button>`);
+  paintProcHandlers(mode);
 }
 function paintProcHandlers(mode) {
   const box = $('#mHandlerBox'), lbl = $('#mLbl');
   if (!box || !lbl) return;
-  const listRow = $('#mProcListRow'), list = $('#mProcList'), note = $('#mNextNote');
   if (mode === '外部开发') {
     const me = P[S.identity] || P[SYS_OWNER];
     lbl.innerHTML = '进度负责人<i>*</i>';
     box.innerHTML = `<div class="note" style="line-height:30px;text-align:right;color:#1f2937">${me.name} · ${me.dept}</div>`;
-    if (listRow) listRow.style.display = 'none';
-    if (note) note.textContent = '提交后由进度负责人同步处理进度，完成后提交交付';
     return;
   }
   S.procHandler = S.procHandler || '';
-  lbl.innerHTML = '处理人<i>*</i>';
   const cur = S.procHandler;
-  box.innerHTML = `<button class="pick ${cur ? '' : 'ph'}" id="mHandlerPick" data-act="procHandlerList"><span>${cur ? esc(P[cur].name) + ' · ' + esc(P[cur].dept) : '请选择'}</span>${ic('chev', 'dchev')}</button>`;
-  if (list) list.innerHTML = DEV_STAFF.map(f => `<button class="osys ${cur === f ? 'on' : ''}" data-act="setProcHandler" data-val="${f}">
-      <span>${P[f].name} · ${P[f].dept}</span>${cur === f ? ic('check') : ''}</button>`).join('');
-  if (listRow) listRow.style.display = 'none';
-  if (note) note.textContent = '提交后由处理人同步处理进度，完成后提交交付';
+  lbl.innerHTML = '处理人<i>*</i>';
+  box.innerHTML = `<button class="pick ${cur ? '' : 'ph'}" id="mHandlerPick" data-act="procHandlerPick" data-id="${S.curReqId || ''}"><span>${cur ? P[cur].name + ' · ' + P[cur].dept : '请选择'}</span>${ic('chev', 'dchev')}</button>`;
+}
+
+/* 统一的人员选择弹窗（与所属系统一致的底部列表） */
+function openPersonPick(title, list, cur, back, reqId, extra) {
+  S.pickBack = back; S.pickId = reqId; S.pickExtra = extra || {};
+  openSheet(title, `<div class="osys-list">
+      ${list.map(f => `<button class="osys ${cur === f ? 'on' : ''}" data-act="setPersonPick" data-val="${f}">
+        <span>${P[f].name} · ${P[f].dept}</span>${cur === f ? ic('check') : ''}
+      </button>`).join('')}
+    </div>`, `<button class="btn" data-act="closeLayer">关闭</button>`);
 }
 function submitRectify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;

@@ -473,6 +473,8 @@ body.lock{overflow:hidden}
 .sfrow .cf .note{font-size:11px;line-height:30px;color:#98a3b4;text-align:right}
 .sfrow .cf .note.red{color:#d93a3a}
 .sfrow .cf .stars{display:flex;justify-content:flex-end;gap:4px}
+.sfrow .cf .pick{display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;height:30px;padding:0;background:none;font-size:12.5px;color:#1f2937;text-align:right}
+.sfrow .cf .pick.ph{color:#b3bdcb}
 .stars button{width:28px;height:30px;font-size:19px;line-height:1;color:#d9dee7}
 .stars button.on{color:#e8a33d}
 .sfrow .cf > input[type=date]{padding-right:2px}

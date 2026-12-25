@@ -44,27 +44,35 @@ document.addEventListener('click', e => {
     case 'pickSystem': openPickSheet('选择所属系统', 'system', SYSTEMS); return;
     case 'pickType': openPickSheet('选择申请类型', 'rtype', ['问题', '需求']); return;
     case 'pickTerminal': openPickSheet('选择使用终端', 'terminal', ['PC端', '移动端']); return;
-    case 'procHandlerList': {
-      const row = $('#mProcListRow');
-      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+    case 'procHandlerPick': {
+      const id = el.dataset.id || S.curReqId;
+      openPersonPick('选择处理人', DEV_STAFF, S.procHandler, 'rectify', id, {
+        mode: S.rectifyMode || '内部开发',
+        desc: ($('#mDesc') || {}).value || '',
+        cause: ($('#mCause') || {}).value || '',
+        result: ($('#mResult') || {}).value || '',
+      });
       return;
     }
-    case 'setProcHandler':
-      S.procHandler = val; paintProcHandlers('内部开发'); return;
-    case 'rdDevList': {
-      const row = $('#rdDevRow');
-      if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+    case 'setPersonPick': {
+      const r = requests.find(x => x.id === S.pickId);
+      if (!r) { closeLayer(); return; }
+      if (S.pickBack === 'rectify') {
+        sheetRectifyIssue(r, Object.assign({}, S.pickExtra, { handler: val }));
+      } else {
+        sheetRdReview(r, Object.assign({}, S.pickExtra, { dev: val }));
+      }
       return;
     }
-    case 'setRdDev': {
-      S.rdDev = val;
-      const b = $('#mDevPick');
-      if (b) { b.classList.remove('ph'); b.innerHTML = `<span>${esc(P[val].name)} · ${esc(P[val].dept)}</span>${ic('chev', 'dchev')}`; }
-      const row = $('#rdDevRow'); if (row) row.style.display = 'none';
+    case 'rdDevPick': {
+      const id = el.dataset.id || S.curReqId;
+      openPersonPick('选择开发人员', DEV_STAFF, S.rdDev, 'rd', id, {
+        res: S.seg.rdreview || 'pass',
+        way: S.seg.devassign || '内部开发',
+        note: ($('#mNote') || {}).value || '',
+      });
       return;
     }
-    case 'setPick':
-      S.new[el.dataset.field] = val; delete S.new.err[el.dataset.field]; closeLayer(); render(); return;
     case 'hint': {
       const v = S.new.desc ? S.new.desc + '\n' : '';
       S.new.desc = v + val + '：';
