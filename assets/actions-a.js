@@ -44,6 +44,12 @@ document.addEventListener('click', e => {
     case 'pickSystem': openPickSheet('选择所属系统', 'system', SYSTEMS); return;
     case 'pickType': openPickSheet('选择申请类型', 'rtype', ['问题', '需求']); return;
     case 'pickTerminal': openPickSheet('选择使用终端', 'terminal', ['PC端', '移动端']); return;
+    case 'setPick': {
+      const field = el.dataset.field;
+      S.new[field] = val;
+      if (S.new.err) delete S.new.err[field];
+      closeLayer(); render(); return;
+    }
     case 'procHandlerPick': {
       const id = el.dataset.id || S.curReqId;
       openPersonPick('选择处理人', DEV_STAFF, S.procHandler, 'rectify', id, {
