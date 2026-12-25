@@ -30,8 +30,8 @@ function viewDetail() {
   const resultCard = (r.rectify || r.times.verify || r.times.reject) ? `<section class="sect">
       <div class="sect-h"><b>处理结果</b><span>${r.status === 'COMPLETED' ? '已关闭归档' : '处理中'}</span></div>
       <div class="kv">
-        ${r.rectify ? `<div style="grid-column:1/-1"><small>整改内容</small><b style="line-height:1.55">${esc(r.rectify.summary)}</b></div>` : ''}
-        ${r.rectify && r.rectify.actual ? `<div style="grid-column:1/-1"><small>实际完成情况</small><b style="line-height:1.55">${esc(r.rectify.actual)}</b></div>` : ''}
+        ${r.rectify ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '原因分析' : '整改内容'}</small><b style="line-height:1.55">${esc(r.rectify.summary)}</b></div>` : ''}
+        ${r.rectify && r.rectify.actual ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '处理结果' : '实际完成情况'}</small><b style="line-height:1.55">${esc(r.rectify.actual)}</b></div>` : ''}
         ${r.times.verify ? '<div><small>复测结论</small><b style="color:#12915f">通过</b></div>' : (r.times.reject ? '<div><small>复测结论</small><b style="color:#d93a3a">不通过，退回整改</b></div>' : '')}
         <div><small>${r.completedAt ? '归档时间' : '计划完成'}</small><b style="font-size:11.5px">${r.completedAt ? md(r.completedAt) : (r.due ? md(r.due) : '—')}</b></div>
       </div>

@@ -99,6 +99,7 @@ function applyAccept(id) {
 /* ---------- 整改提交 ---------- */
 function sheetRectify(r) {
   S.sheetFiles = [];
+  if (r.type === '问题') return sheetRectifyIssue(r);
   openSheet('提交整改', `<div class="sform">
       <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
       <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
@@ -110,8 +111,62 @@ function sheetRectify(r) {
       </div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}">提交整改</button>`);
 }
+/* 问题类：处理方式 + 处理人；自行处理则填写原因分析与处理结果，关闭并生成知识卡 */
+function sheetRectifyIssue(r) {
+  S.rectifyMode = '自行处理';
+  const modes = ['自行处理', '内部开发', '外部开发'];
+  openSheet('提交整改', `<div class="sform">
+      <div class="sfrow"><label>处理方式<i>*</i></label><div class="cf">
+        <div class="seg" id="mMode">${modes.map(m => `<button class="${m === S.rectifyMode ? 'on' : ''}" data-act="rectifyMode" data-val="${m}">${m}</button>`).join('')}</div>
+      </div></div>
+      <div class="sfrow"><label>处理人<i>*</i></label><div class="cf">
+        <select id="mHandler">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
+      </div></div>
+      <div id="mSelf">
+        <div class="sfrow"><label>原因分析<i>*</i></label><div class="cf"><textarea id="mCause" rows="3" placeholder="说明问题根因与影响范围"></textarea></div></div>
+        <div class="sfrow"><label>处理结果<i>*</i></label><div class="cf"><textarea id="mResult" rows="3" placeholder="说明处理动作与最终结果"></textarea></div></div>
+        <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">关闭申请并自动生成知识卡</div></div></div>
+      </div>
+      <div id="mDev" style="display:none">
+        <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
+        <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
+        <div class="sfrow"><label>完成时间</label><div class="cf">${dateBox('mDone', '2026-12-25')}</div></div>
+        <div class="sfrow"><label>整改附件</label><div class="cf">
+          <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+          <input type="file" id="pick2" multiple style="display:none"/>
+          <div class="files" id="sheetFiles"></div>
+        </div></div>
+      </div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}" id="mSubmit">关闭并生成知识卡</button>`);
+}
 function submitRectify(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
+  const issue = r.type === '问题';
+  if (issue) {
+    const handler = $('#mHandler') ? $('#mHandler').value : r.fixerId;
+    if (handler) r.fixerId = handler;
+  }
+  if (issue && S.rectifyMode === '自行处理') {
+    const cause = ($('#mCause').value || '').trim(), result = ($('#mResult').value || '').trim();
+    if (!cause) { toast('请填写原因分析'); return; }
+    if (!result) { toast('请填写处理结果'); return; }
+    r.rectify = { summary: cause, actual: result, doneAt: NOW_S.slice(0, 10), files: [], mode: '自行处理' };
+    r.notes.rectify = `自行处理 · 原因：${cause}；处理结果：${result}`;
+    r.times.rectify = NOW_S; r.times.close = NOW_S;
+    r.notes.close = '自行处理完成，申请已关闭并自动生成知识卡';
+    r.status = 'COMPLETED'; r.completedAt = NOW_S; r.due = null; r.updated = NOW_S;
+    knowledge.unshift({
+      id: newId('k'), title: r.title, cat: '故障处理', system: r.system,
+      tags: ['问题处理', '知识卡'], views: 0, helpful: 0, updated: NOW_S, publisher: S.identity,
+      summary: result.slice(0, 50),
+      body: [`问题现象：${r.desc || r.title}`, `原因分析：${cause}`, `处理结果：${result}`],
+      steps: ['参照原申请描述确认问题现象', '按原因分析排查相关配置与日志', '按处理结果执行并验证效果'],
+      files: (r.files || []).slice(), status: 'published',
+    });
+    closeLayer(); render();
+    toast('申请已关闭，并已生成知识卡');
+    return;
+  }
   const note = ($('#mNote').value || '').trim(), actual = ($('#mActual').value || '').trim(), done = $('#mDone').value;
   if (!note) { toast('请填写整改内容'); return; }
   if (!actual) { toast('请填写实际完成情况'); return; }

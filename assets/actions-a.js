@@ -114,6 +114,14 @@ document.addEventListener('click', e => {
       if (note && el.dataset.group === 'verify') note.placeholder = val === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）';
       return;
     }
+    case 'rectifyMode': {
+      S.rectifyMode = val;
+      $$('#mMode button').forEach(b => b.classList.toggle('on', b.dataset.val === val));
+      if ($('#mSelf')) $('#mSelf').style.display = val === '自行处理' ? 'block' : 'none';
+      if ($('#mDev')) $('#mDev').style.display = val === '自行处理' ? 'none' : 'block';
+      if ($('#mSubmit')) $('#mSubmit').textContent = val === '自行处理' ? '关闭并生成知识卡' : '提交整改';
+      return;
+    }
     case 'star': {
       S.rateStars = Number(val);
       $$('button[data-act="star"]').forEach(b => b.classList.toggle('on', Number(b.dataset.val) <= S.rateStars));
