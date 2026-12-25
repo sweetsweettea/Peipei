@@ -270,6 +270,8 @@ function submitDevPlan(id) {
 /* ---------- 开发交付（提交整改） ---------- */
 function sheetDeliver(r) {
   S.sheetFiles = [];
+  const closeMode = r.type === '问题' && r.devMode === '外部开发';
+  S.closeAfterDeliver = closeMode;
   openSheet('提交整改', `<div class="sform">
       <div class="sfrow"><label>交付说明<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明交付内容、范围与验证方式"></textarea></div></div>
       <div class="sfrow"><label>交付附件</label><div class="cf">
@@ -277,8 +279,8 @@ function sheetDeliver(r) {
         <input type="file" id="pick2" multiple style="display:none"/>
         <div class="files" id="sheetFiles"></div>
       </div></div>
-      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">提交后进入测试（复测验证）</div></div></div>
-    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDeliver" data-id="${r.id}">提交整改</button>`);
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">${closeMode ? '关闭申请并自动生成知识卡' : '提交后进入测试（复测验证）'}</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDeliver" data-id="${r.id}">${closeMode ? '关闭并生成知识卡' : '提交整改'}</button>`);
 }
 function submitDeliver(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -286,8 +288,26 @@ function submitDeliver(id) {
   if (!note) { toast('请填写交付说明'); return; }
   const files = (S.sheetFiles || []).slice();
   const prev = r.rectify && r.rectify.summary ? r.rectify.summary + '；' : '';
-  r.rectify = { summary: prev + '交付：' + note, actual: '交付完成，已进入测试阶段', mode: '开发交付', files };
   r.notes.dev = note;
+  if (S.closeAfterDeliver) {
+    r.rectify = { summary: prev + '交付：' + note, actual: '外部开发交付完成', mode: '外部开发交付', doneAt: NOW_S.slice(0, 10), files };
+    r.times.dev = NOW_S; r.times.close = NOW_S;
+    r.notes.close = `外部开发（${r.extOwnerName || '外部责任人'}）交付完成，申请已关闭并自动生成知识卡`;
+    r.status = 'COMPLETED'; r.completedAt = NOW_S; r.due = null; r.updated = NOW_S;
+    knowledge.unshift({
+      id: newId('k'), title: r.title, cat: '故障处理', system: r.system,
+      tags: ['问题处理', '外部开发', '知识卡'], views: 0, helpful: 0, updated: NOW_S, publisher: S.identity,
+      summary: note.slice(0, 50),
+      body: [`问题现象：${r.desc || r.title}`, `处理方式：外部开发 · 责任人 ${r.extOwnerName || '外部责任人'}`, `交付说明：${note}`],
+      steps: ['参照原申请描述确认问题现象', '由外部开发责任人按方案实施', '验证交付内容后关闭归档'],
+      files: (r.files || []).concat(files), status: 'published',
+    });
+    r.rectify.files = files;
+    closeLayer(); render();
+    toast('申请已关闭，并已生成知识卡');
+    return;
+  }
+  r.rectify = { summary: prev + '交付：' + note, actual: '交付完成，已进入测试阶段', mode: '开发交付', files };
   r.times.dev = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
   closeLayer(); render();
   toast(`已提交，进入测试阶段，已通知复测人员 ${nameOf(r.verifierId || 'cuiyiqi')}`);
