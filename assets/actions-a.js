@@ -263,7 +263,7 @@ function saveDraft() {
     });
   }
   S.editing = null;
-  S.new = { type: '', rtype: '问题', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} };
+  S.new = { type: '', rtype: '', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} };
   toast('草稿已保存，可在「我的申请」继续编辑');
   S.screen = 'module'; S.tab = 'mine'; render();
 }
@@ -306,14 +306,14 @@ function submitNew() {
   S.result = { id: r.id, no: r.no, type: r.type, title: r.title, at: NOW_S };
   S.screen = 'result';
   S.editing = null;
-  S.new = { type: '', rtype: '问题', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} };
+  S.new = { type: '', rtype: '', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} };
   render();
   toast(`提交成功，已通知 ${nameOf(reviewer)} 审核`);
 }
 
 function loadDraftToForm(r) {
   S.new = {
-    type: r.type === '其他需求' ? '其他需求' : r.type, rtype: ['问题', '需求'].includes(r.type) ? r.type : '问题',
+    type: r.type === '其他需求' ? '其他需求' : r.type, rtype: ['问题', '需求'].includes(r.type) ? r.type : '',
     terminal: r.terminal || '', title: r.title, system: r.system,
     priority: r.priority, expect: r.expect || '', desc: r.desc || '',
     files: (r.files || []).map(x => ({ name: x.name, size: x.size, pct: 100 })), err: {},

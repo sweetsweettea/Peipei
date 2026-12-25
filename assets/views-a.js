@@ -82,7 +82,7 @@ function viewNew() {
       <div class="frows">
         <div class="frow ${e.title ? 'bad' : ''}">
           <label>申请标题<i>*</i></label>
-          <input type="text" data-field="title" value="${esc(f.title)}" placeholder="问题/需求" maxlength="40"/>
+          <input type="text" data-field="title" value="${esc(f.title)}" placeholder="简要概括" maxlength="40"/>
         </div>
         <div class="frow ${e.rtype ? 'bad' : ''}">
           <label>申请类型<i>*</i></label>

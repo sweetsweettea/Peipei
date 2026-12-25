@@ -35,7 +35,7 @@ const S = {
   detail: null,
   kbOpen: null,
   result: null,
-  new: { type: '', rtype: '问题', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} },
+  new: { type: '', rtype: '', terminal: '', title: '', system: '', priority: '一般', expect: '', desc: '', files: [], err: {} },
   editing: null,
   expanded: false,
   todo: { q: '', quick: null, type: '', pri: '', over: false, range: '' },
