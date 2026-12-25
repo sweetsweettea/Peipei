@@ -86,10 +86,9 @@ function viewNew() {
         </div>
         <div class="frow ${e.system ? 'bad' : ''}">
           <label>所属系统<i>*</i></label>
-          <select data-field="system" required>
-            <option value="">请选择</option>
-            ${SYSTEMS.map(s => `<option ${f.system === s ? 'selected' : ''}>${s}</option>`).join('')}
-          </select>
+          <button class="pick ${f.system ? '' : 'ph'}" data-act="pickSystem">
+            <span>${f.system ? esc(f.system) : '请选择'}</span>${ic('chev', 'dchev')}
+          </button>
         </div>
         <div class="frow" style="align-items:flex-start;padding-top:8px;padding-bottom:8px">
           <label style="padding-top:5px">紧急程度<i>*</i></label>

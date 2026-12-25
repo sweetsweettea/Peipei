@@ -510,3 +510,14 @@ html.ios input,html.ios select,html.ios textarea{font-size:16px}
 /* 表单文字与占位符对齐「添加图片」按钮字号 */
 .frow input[type=text],.frow select,.frow .datebox .dtext{font-size:12px}
 .ta,.ta::placeholder{font-size:12px}
+/* 所属系统选择：与日期行一致的收起态样式 */
+.frow .pick{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:6px 0;background:none;font-size:12px;color:#1f2937;text-align:right}
+.frow .pick.ph{color:#b3bdcb}
+.pick .dchev{width:12px;height:12px;color:#9aa4b6;flex:none;transform:rotate(90deg)}
+/* 系统选项列表 */
+.osys-list{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto}
+.osys{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 12px;border-radius:9px;border:1px solid #edf2f9;background:#fbfcfe;font-size:12.5px;color:#5a6577;text-align:left}
+.osys.on{color:#2f6fde;border-color:#bcd3f8;background:#f3f8ff;font-weight:600}
+.osys .ico{width:14px;height:14px;color:#2f6fde}
+/* 需求描述占位与标题占位同色 */
+.ta::placeholder{color:#b3bdcb}

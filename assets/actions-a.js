@@ -41,6 +41,9 @@ document.addEventListener('click', e => {
     /* 新建申请 */
     case 'priority':
       S.new.priority = val; render(); return;
+    case 'pickSystem': openSystemSheet(); return;
+    case 'setSystem':
+      S.new.system = val; delete S.new.err.system; closeLayer(); render(); return;
     case 'hint': {
       const v = S.new.desc ? S.new.desc + '\n' : '';
       S.new.desc = v + val + '：';
@@ -153,7 +156,6 @@ document.addEventListener('change', e => {
       if (s) { s.textContent = t.value ? cnDate(t.value) : '请选择'; s.classList.toggle('ph', !t.value); }
     }
   }
-  if (t.dataset && t.dataset.field === 'system') { S.new.system = t.value; if (S.new.err.system) delete S.new.err.system; return; }
   if (t.id === 'filePick') {
     Array.from(t.files || []).forEach(file => {
       S.new.files.push({ name: file.name, size: (file.size / 1024 > 1024 ? (file.size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(file.size / 1024)) + 'KB'), pct: 15 });
@@ -171,6 +173,15 @@ document.addEventListener('change', e => {
     t.value = '';
   }
 });
+
+/* ---------- 所属系统选择 ---------- */
+function openSystemSheet() {
+  openSheet('选择所属系统', `<div class="osys-list">
+      ${SYSTEMS.map(s => `<button class="osys ${S.new.system === s ? 'on' : ''}" data-act="setSystem" data-val="${esc(s)}">
+        <span>${esc(s)}</span>${S.new.system === s ? ic('check') : ''}
+      </button>`).join('')}
+    </div>`, `<button class="btn" data-act="closeLayer">关闭</button>`);
+}
 
 /* ---------- 身份切换 ---------- */
 function openIdentitySheet() {
