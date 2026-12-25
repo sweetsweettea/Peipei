@@ -81,7 +81,9 @@ function taskOf(r) {
     case 'PENDING_RD':
       return { node: '需求评审', name: '评审需求并分配开发方式', handler: r.rdReviewerId || REVIEWER_ID, cat: 'PENDING_RD' };
     case 'RD_ASSIGN':
-      return { node: '开发安排', name: r.devMode === '外部开发' ? '登记责任人并跟踪外部开发' : '填写预计完成时间与开发说明', handler: r.fixerId, cat: 'RD_ASSIGN' };
+      return r.devMode === '外部开发'
+        ? { node: '外部开发登记', name: '登记外部开发责任人与预计完成时间', handler: r.fixerId, cat: 'RD_ASSIGN' }
+        : { node: '开发安排', name: '填写预计完成时间与开发说明', handler: r.fixerId, cat: 'RD_ASSIGN' };
     case 'DEVELOPING':
       return { node: '开发实施', name: r.devMode === '外部开发' ? '同步外部开发进度并提交交付说明' : '同步开发进度并提交交付说明', handler: r.fixerId, cat: 'DEVELOPING' };
     case 'IN_PROGRESS':
@@ -126,7 +128,7 @@ function logsOf(r) {
   }
   if (t.devplan) {
     const inner = r.devMode === '内部开发';
-    L.push({ node: '开发安排', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: inner ? '提交开发安排' : '登记外部开发', res: r.devMode || '', note: n.devplan || '', at: t.devplan });
+    L.push({ node: r.devMode === '外部开发' ? '外部开发登记' : '开发安排', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: inner ? '提交开发安排' : '登记外部开发', res: r.devMode || '', note: n.devplan || '', at: t.devplan });
   }
   if (t.dev) {
     const inner = r.devMode === '内部开发';

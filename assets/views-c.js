@@ -146,7 +146,7 @@ function detailBar(r, isHandler, isApplicant, rated) {
     if (r.status === 'PENDING_ACCEPT') b.push(btn('确认接单', 'btn-primary', 'accept'));
     if (r.status === 'RESEARCH') b.push(btn('提交需求评审', 'btn-primary', 'research'));
     if (r.status === 'PENDING_RD') b.push(btn('需求评审', 'btn-primary', 'rdreview'));
-    if (r.status === 'RD_ASSIGN') b.push(btn(r.devMode === '外部开发' && r.type === '需求' ? '外部开发登记' : '开发安排', 'btn-primary', 'devplan'));
+    if (r.status === 'RD_ASSIGN') b.push(btn(r.devMode === '外部开发' ? '外部开发登记' : '开发安排', 'btn-primary', 'devplan'));
     if (r.status === 'DEVELOPING') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn('提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'IN_PROGRESS' || r.status === 'REWORK') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn('提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'PENDING_VERIFY') b.push(btn('测试不通过', 'btn-ghost', 'verify', 'fail'), btn('测试通过', 'btn-primary', 'verify', 'pass'));

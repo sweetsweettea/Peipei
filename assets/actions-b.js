@@ -236,13 +236,8 @@ function exportReqSheet(id) {
 /* ---------- 开发安排 ---------- */
 function sheetDevPlan(r) {
   const inner = r.devMode !== '外部开发';
-  const needOwner = !inner && r.type !== '问题';
-  const people = Array.from(new Set([...(FIXERS || []), ...(DEV_STAFF || [])]));
-  openSheet(inner || r.type === '问题' ? '开发安排' : '外部开发登记', `<div class="sform">
-      ${needOwner ? `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf">
-        <select id="mOwner">${people.map(f => `<option value="${f}" ${r.extOwner === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
-      </div></div>` : ''}
-      ${!inner && r.type === '问题' ? `<div class="sfrow"><label>处理人</label><div class="cf"><div class="note">${P[r.fixerId] ? P[r.fixerId].name + ' · ' + P[r.fixerId].dept : '—'}</div></div></div>` : ''}
+  openSheet(inner ? '开发安排' : '外部开发登记', `<div class="sform">
+      ${inner ? '' : `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf"><input type="text" id="mOwnerName" value="${esc(r.extOwnerName || '')}" placeholder="填写外部开发责任人及所属单位"></div></div>`}
       <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mDevDue', '2027-01-08', 'min="2026-12-26"')}</div></div>
       ${inner ? `<div class="sfrow"><label>开发说明<i>*</i></label><div class="cf"><textarea id="mDevNote" rows="3" placeholder="说明开发方案、范围与所需配合"></textarea></div></div>` : `<div class="sfrow"><label>跟踪说明</label><div class="cf"><div class="note">外部开发由整改负责人全程跟踪进度</div></div></div>`}
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDevPlan" data-id="${r.id}">提交</button>`);
@@ -259,16 +254,17 @@ function submitDevPlan(id) {
     r.notes.devplan = `${P[r.devAssignee || r.fixerId].name} · 预计 ${due}；${note}`;
     r.devAssignee = r.devAssignee || r.fixerId;
   } else {
-    const owner = ($('#mOwner') && $('#mOwner').value) || r.extOwner || r.fixerId;
-    r.extOwner = owner;
-    r.devPlan = { due, owner };
-    if (r.type !== '问题') r.fixerId = r.ownerFixer || r.fixerId;
-    r.notes.devplan = `外部开发 · 责任人 ${P[owner].name} · 预计 ${due}`;
+    const ownerName = ($('#mOwnerName') ? $('#mOwnerName').value : '').trim();
+    if (!ownerName) { toast('请填写责任人'); return; }
+    r.extOwnerName = ownerName;
+    r.devPlan = { due, ownerName };
+    r.fixerId = r.ownerFixer || SYS_OWNER;
+    r.notes.devplan = `外部开发 · 责任人 ${ownerName} · 预计 ${due}`;
   }
   r.times.devplan = NOW_S; r.due = due + ' 18:00';
   r.status = 'DEVELOPING'; r.updated = NOW_S;
   closeLayer(); render();
-  toast(inner ? '开发安排已提交，进入开发实施' : `外部开发已登记，责任人 ${P[r.extOwner].name}`);
+  toast(inner ? '开发安排已提交，进入开发实施' : `外部开发已登记，责任人 ${r.extOwnerName}`);
 }
 
 /* ---------- 开发交付（提交整改） ---------- */
