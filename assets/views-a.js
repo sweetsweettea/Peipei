@@ -170,7 +170,7 @@ function viewResult() {
           <div style="grid-column:1/-1"><small>申请标题</small><b>${esc(r.title)}</b></div>
         </div>
         <div class="divider"></div>
-        <div class="notice">${ic('flow')}<span>下一环节：厂信息化负责人初审。需求类经初审后进入需求评审，问题类直接转业务系统负责人处理，可在「我的申请」随时查看进度。</span></div>
+        <div class="notice">${ic('flow')}<span>下一环节：厂信息化负责人初审 → 业务系统负责人分类与接单；问题类接单后提交整改，需求类接单后进入调研分析并提交需求评审，可在「我的申请」随时查看进度。</span></div>
       </div>
       <div class="res-actions">
         <button class="btn btn-primary" data-act="open" data-id="${r.id}">查看申请</button>

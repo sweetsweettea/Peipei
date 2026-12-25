@@ -14,7 +14,7 @@ function handleDo(doName, id, val) {
     case 'research': return sheetResearch(r);
     case 'rdreview': return sheetRdReview(r);
     case 'devplan': return sheetDevPlan(r);
-    case 'rectify': return r.status === 'DEVELOPING' ? sheetDeliver(r) : sheetRectify(r);
+    case 'rectify': return (r.status === 'DEVELOPING' || (r.type === '需求' && (r.status === 'IN_PROGRESS' || r.status === 'REWORK'))) ? sheetDeliver(r) : sheetRectifyIssue(r);
     case 'verify': return sheetVerify(r, val || 'pass');
     case 'delay': return sheetDelay(r);
     case 'withdraw':
@@ -43,7 +43,7 @@ function sheetReview(r, preset) {
       <div class="sfrow"><label>初审意见</label><div class="cf">
         <textarea id="mNote" rows="3" placeholder="${preset === 'reject' ? '请填写驳回原因（必填）' : '可填写初审意见（选填）'}"></textarea>
       </div></div>
-      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">${r.type === '需求' ? '通过后转需求评审（郭丽丽）' : '通过后转业务系统负责人处理'}</div></div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">通过后转业务系统负责人（马庆海）分类</div></div></div>
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitReview" data-id="${r.id}">提交初审</button>`);
 }
 function submitReview(id) {
@@ -54,14 +54,10 @@ function submitReview(id) {
   if (res === 'reject') {
     r.notes.review = note; r.status = 'REJECTED'; r.due = null;
     toast(`已驳回，已通知申请人 ${nameOf(r.applicant)}`);
-  } else if (r.type === '需求') {
-    r.notes.review = note || '初审通过，转需求评审';
-    r.status = 'PENDING_RD'; r.rdReviewerId = REVIEWER_ID; r.due = dueIn(48);
-    toast(`初审通过，已转需求评审（${nameOf(REVIEWER_ID)}）`);
   } else {
-    r.notes.review = note || '初审通过，转业务系统负责人处理';
-    r.status = 'IN_PROGRESS'; r.fixerId = SYS_OWNER; r.due = dueIn(72);
-    toast(`初审通过，已转 ${P[SYS_OWNER].name} 处理`);
+    r.notes.review = note || '初审通过，转业务系统负责人分类';
+    r.status = 'PENDING_ASSIGN'; r.dispatcherId = SYS_OWNER; r.due = dueIn(48);
+    toast(`初审通过，已转 ${P[SYS_OWNER].name} 分类`);
   }
   closeLayer(); render();
 }
@@ -87,7 +83,7 @@ function submitAssign(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
   const type = S.seg.classify, note = (($('#mNote') || {}).value || '').trim();
   if (!type) { toast('请选择申请类型'); return; }
-  const fixer = r.fixerId || 'wangqian';
+  const fixer = SYS_OWNER;
   r.type = type; r.fixerId = fixer; r.assignDept = r.assignDept || P[fixer].dept; r.dispatcherId = S.identity;
   r.notes.assign = note || `分类为${type}，由${P[fixer].name}负责处理`;
   r.times.assign = NOW_S; r.status = 'PENDING_ACCEPT'; r.due = dueIn(72); r.updated = NOW_S;
@@ -106,8 +102,8 @@ function applyAccept(id) {
     closeLayer(); render(); toast('已确认接单，状态更新为需求调研分析');
     return;
   }
-  r.notes.accept = '已确认接单，按计划推进整改';
-  r.status = 'IN_PROGRESS';
+  r.notes.accept = '已确认接单，进入处理';
+  r.status = 'IN_PROGRESS'; r.due = dueIn(72);
   closeLayer(); render(); toast('已确认接单，进入整改处理');
 }
 
@@ -136,7 +132,7 @@ function submitResearch(id) {
   if (!list) { toast('请填写需求清单'); return; }
   r.research = { situation, conclusion, list, files: (S.sheetFiles || []).slice() };
   r.notes.research = conclusion;
-  r.rdReviewerId = r.rdReviewerId || 'maqinghai';
+  r.rdReviewerId = REVIEWER_ID;
   r.times.research = NOW_S; r.status = 'PENDING_RD'; r.due = dueIn(48); r.updated = NOW_S;
   closeLayer(); render();
   toast(`已提交需求评审，已通知 ${nameOf(r.rdReviewerId)}`);
@@ -302,20 +298,6 @@ function submitDeliver(id) {
 }
 
 /* ---------- 整改提交 ---------- */
-function sheetRectify(r) {
-  S.sheetFiles = [];
-  if (r.type === '问题') return sheetRectifyIssue(r);
-  openSheet('提交整改', `<div class="sform">
-      <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
-      <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
-      <div class="sfrow"><label>完成时间</label><div class="cf">${dateBox('mDone', '2026-12-25')}</div></div>
-      <div class="sfrow"><label>整改附件</label><div class="cf">
-        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
-        <input type="file" id="pick2" multiple style="display:none"/>
-        <div class="files" id="sheetFiles"></div>
-      </div></div>
-    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}">提交整改</button>`);
-}
 /* 问题类：处理方式 + 处理人 + 整改说明；自行处理关闭并生成知识卡 */
 function sheetRectifyIssue(r) {
   S.rectifyMode = '自行处理';
@@ -384,15 +366,7 @@ function submitRectify(id) {
     toast('申请已关闭，并已生成知识卡');
     return;
   }
-  const note = ($('#mNote').value || '').trim(), actual = ($('#mActual').value || '').trim(), done = $('#mDone').value;
-  if (!note) { toast('请填写整改内容'); return; }
-  if (!actual) { toast('请填写实际完成情况'); return; }
-  const files = S.sheetFiles.slice();
-  r.rectify = { summary: note + (files.length ? `（附件 ${files.length} 个）` : ''), actual, doneAt: done, files };
-  r.notes.rectify = note + '；实际完成：' + actual;
-  r.times.rectify = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
-  closeLayer(); render();
-  toast(`整改已提交，已通知复测人员 ${nameOf(r.verifierId || 'cuiyiqi')}`);
+
 }
 
 /* ---------- 复测 ---------- */

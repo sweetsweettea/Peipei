@@ -2,20 +2,14 @@
 
 const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
 const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', RESEARCH: 'research', PENDING_RD: 'rdreview', RD_ASSIGN: 'devplan', DEVELOPING: 'dev', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
-const legacyOf = r => !!r.times.assign || !!r.times.accept || ['PENDING_ASSIGN', 'PENDING_ACCEPT', 'RESEARCH'].includes(r.status);
 const nodesOf = r => {
-  if (legacyOf(r)) {
-    return r.type === '需求'
-      ? [['submit', '需求提交'], ['review', '初审'], ['assign', '分类'], ['accept', '接单确认'], ['research', '需求调研分析'], ['rdreview', '需求评审'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '测试'], ['close', '关闭归档']]
-      : [['submit', '需求提交'], ['review', '初审'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '处理'], ['verify', '测试'], ['close', '关闭归档']];
-  }
   if (r.type === '需求') {
-    return [['submit', '需求提交'], ['review', '初审'], ['rdreview', '需求评审'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '测试'], ['close', '关闭归档']];
+    return [['submit', '需求提交'], ['review', '初审'], ['assign', '分类'], ['accept', '接单确认'], ['research', '需求调研分析'], ['rdreview', '需求评审'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '测试'], ['close', '关闭归档']];
   }
   const selfClosed = r.rectify && r.rectify.mode === '自行处理';
   return selfClosed
-    ? [['submit', '需求提交'], ['review', '初审'], ['rectify', '处理'], ['close', '关闭归档']]
-    : [['submit', '需求提交'], ['review', '初审'], ['rectify', '处理'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '测试'], ['close', '关闭归档']];
+    ? [['submit', '需求提交'], ['review', '初审'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '处理'], ['close', '关闭归档']]
+    : [['submit', '需求提交'], ['review', '初审'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '处理'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '测试'], ['close', '关闭归档']];
 };
 
 function nodeMeta(r, key) {

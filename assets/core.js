@@ -75,7 +75,7 @@ function taskOf(r) {
     case 'PENDING_ASSIGN':
       return { node: '分类', name: '确定申请类型并填写分类说明', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
     case 'PENDING_ACCEPT':
-      return { node: '接单确认', name: '确认接单并启动整改', handler: r.fixerId, cat: 'PENDING_ACCEPT' };
+      return { node: '接单确认', name: '确认接单并启动处理', handler: r.fixerId, cat: 'PENDING_ACCEPT' };
     case 'RESEARCH':
       return { node: '需求调研分析', name: '完成调研分析并提交需求评审', handler: r.fixerId, cat: 'RESEARCH' };
     case 'PENDING_RD':
