@@ -347,11 +347,13 @@ function sheetRectifyIssue(r, pre) {
 }
 function paintProcHandlers(mode) {
   const box = $('#mHandlerBox'), lbl = $('#mLbl');
+  const note = $('#mNextNote');
+  if (note) note.textContent = mode === '内部开发' ? '提交后由处理人同步处理进度，完成后提交交付' : '提交后由进度负责人同步处理进度，完成后提交交付';
   if (!box || !lbl) return;
   if (mode === '外部开发') {
     const me = P[S.identity] || P[SYS_OWNER];
     lbl.innerHTML = '进度负责人<i>*</i>';
-    box.innerHTML = `<div class="note" style="line-height:30px;text-align:right;color:#1f2937">${me.name} · ${me.dept}</div>`;
+    box.innerHTML = `<div style="line-height:30px;text-align:right;color:#1f2937;font-size:12.5px">${me.name} · ${me.dept}</div>`;
     return;
   }
   S.procHandler = S.procHandler || '';
