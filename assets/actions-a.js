@@ -140,6 +140,8 @@ document.addEventListener('click', e => {
     case 'closeLayer': closeLayer(); return;
     case 'submitReview': submitReview(id); return;
     case 'submitAssign': submitAssign(id); return;
+    case 'submitDevPlan': submitDevPlan(id); return;
+    case 'submitDeliver': submitDeliver(id); return;
     case 'submitResearch': submitResearch(id); return;
     case 'submitRdReview': submitRdReview(id); return;
     case 'exportReq': exportReqSheet(id); return;

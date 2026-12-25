@@ -1,9 +1,9 @@
 /* ============ 视图 C：统一申请详情（多角色复用） ============ */
 
 const NODES = [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['rectify', '整改处理'], ['verify', '复测验证'], ['close', '关闭归档']];
-const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', RESEARCH: 'research', PENDING_RD: 'rdreview', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
+const CURKEY = { PENDING_REVIEW: 'review', PENDING_ASSIGN: 'assign', PENDING_ACCEPT: 'accept', RESEARCH: 'research', PENDING_RD: 'rdreview', RD_ASSIGN: 'devplan', DEVELOPING: 'dev', IN_PROGRESS: 'rectify', REWORK: 'rectify', PENDING_VERIFY: 'verify' };
 const nodesOf = r => (r.type === '需求'
-  ? [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['research', '需求调研分析'], ['rdreview', '需求评审'], ['rectify', '开发处理'], ['verify', '复测验证'], ['close', '关闭归档']]
+  ? [['submit', '需求提交'], ['review', '需求审核'], ['assign', '分类'], ['accept', '接单确认'], ['research', '需求调研分析'], ['rdreview', '需求评审'], ['devplan', '开发安排'], ['dev', '开发实施'], ['verify', '复测验证'], ['close', '关闭归档']]
   : NODES);
 
 function nodeMeta(r, key) {
@@ -33,8 +33,8 @@ function viewDetail() {
   const resultCard = (r.rectify || r.times.verify || r.times.reject) ? `<section class="sect">
       <div class="sect-h"><b>处理结果</b><span>${r.status === 'COMPLETED' ? '已关闭归档' : '处理中'}</span></div>
       <div class="kv">
-        ${r.rectify ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '原因分析' : '整改内容'}</small><b style="line-height:1.55">${esc(r.rectify.summary)}</b></div>` : ''}
-        ${r.rectify && r.rectify.actual ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '处理结果' : '实际完成情况'}</small><b style="line-height:1.55">${esc(r.rectify.actual)}</b></div>` : ''}
+        ${r.rectify ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '原因分析' : r.rectify.mode === '开发交付' ? '交付说明' : '整改内容'}</small><b style="line-height:1.55">${esc(r.rectify.summary)}</b></div>` : ''}
+        ${r.rectify && r.rectify.actual ? `<div style="grid-column:1/-1"><small>${r.rectify.mode === '自行处理' ? '处理结果' : r.rectify.mode === '开发交付' ? '交付状态' : '实际完成情况'}</small><b style="line-height:1.55">${esc(r.rectify.actual)}</b></div>` : ''}
         ${r.times.verify ? '<div><small>复测结论</small><b style="color:#12915f">通过</b></div>' : (r.times.reject ? '<div><small>复测结论</small><b style="color:#d93a3a">不通过，退回整改</b></div>' : '')}
         <div><small>${r.completedAt ? '归档时间' : '计划完成'}</small><b style="font-size:11.5px">${r.completedAt ? md(r.completedAt) : (r.due ? md(r.due) : '—')}</b></div>
       </div>
@@ -140,6 +140,8 @@ function detailBar(r, isHandler, isApplicant, rated) {
     if (r.status === 'PENDING_ACCEPT') b.push(btn('确认接单', 'btn-primary', 'accept'));
     if (r.status === 'RESEARCH') b.push(btn('提交需求评审', 'btn-primary', 'research'));
     if (r.status === 'PENDING_RD') b.push(btn('需求评审', 'btn-primary', 'rdreview'));
+    if (r.status === 'RD_ASSIGN') b.push(btn(r.devMode === '外部开发' ? '外部开发登记' : '开发安排', 'btn-primary', 'devplan'));
+    if (r.status === 'DEVELOPING') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn('提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'IN_PROGRESS' || r.status === 'REWORK') b.push(btn('申请延期', 'btn-ghost', 'delay'), btn(r.type === '需求' ? '提交开发结果' : '提交整改', 'btn-primary', 'rectify'));
     if (r.status === 'PENDING_VERIFY') b.push(btn('复测不通过', 'btn-ghost', 'verify', 'fail'), btn('复测通过', 'btn-primary', 'verify', 'pass'));
   } else if (isApplicant) {

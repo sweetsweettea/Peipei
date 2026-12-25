@@ -13,7 +13,8 @@ function handleDo(doName, id, val) {
       });
     case 'research': return sheetResearch(r);
     case 'rdreview': return sheetRdReview(r);
-    case 'rectify': return sheetRectify(r);
+    case 'devplan': return sheetDevPlan(r);
+    case 'rectify': return (r.type === '需求' && r.status === 'DEVELOPING') ? sheetDeliver(r) : sheetRectify(r);
     case 'verify': return sheetVerify(r, val || 'pass');
     case 'delay': return sheetDelay(r);
     case 'withdraw':
@@ -94,6 +95,7 @@ function submitAssign(id) {
 function applyAccept(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
   r.times.accept = NOW_S; r.updated = NOW_S;
+  r.ownerFixer = r.fixerId;
   if (r.type === '需求') {
     r.notes.accept = '已确认接单，进入需求调研分析';
     r.status = 'RESEARCH'; r.due = dueIn(72);
@@ -188,9 +190,10 @@ function submitRdReview(id) {
     r.notes.rdreview = '评审通过 · 外部开发，需求申请单可打印/导出' + (note ? `；${note}` : '');
   }
   r.devMode = way;
-  r.status = 'IN_PROGRESS'; r.due = dueIn(120);
+  if (way === '外部开发') r.fixerId = r.ownerFixer || r.fixerId;
+  r.status = 'RD_ASSIGN'; r.due = dueIn(48);
   closeLayer(); render();
-  toast(dev ? `评审通过，已分配内部开发：${P[dev].name}` : '评审通过，已转外部开发，可打印/导出需求申请单');
+  toast(dev ? `评审通过，已分配内部开发：${P[dev].name}，等待填写开发安排` : '评审通过，由整改负责人登记外部开发责任人');
 }
 function exportReqSheet(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -228,6 +231,66 @@ function exportReqSheet(id) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   r.printed = true;
   toast('需求申请单已导出，可打印盖章后交付外部开发');
+}
+
+/* ---------- 开发安排 ---------- */
+function sheetDevPlan(r) {
+  const inner = r.devMode !== '外部开发';
+  const people = Array.from(new Set([...(FIXERS || []), ...(DEV_STAFF || [])]));
+  openSheet(inner ? '开发安排' : '外部开发登记', `<div class="sform">
+      ${inner ? '' : `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf">
+        <select id="mOwner">${people.map(f => `<option value="${f}" ${r.extOwner === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select>
+      </div></div>`}
+      <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mDevDue', '2027-01-08', 'min="2026-12-26"')}</div></div>
+      ${inner ? `<div class="sfrow"><label>开发说明<i>*</i></label><div class="cf"><textarea id="mDevNote" rows="3" placeholder="说明开发方案、范围与所需配合"></textarea></div></div>` : `<div class="sfrow"><label>跟踪说明</label><div class="cf"><div class="note">外部开发由整改负责人全程跟踪进度</div></div></div>`}
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDevPlan" data-id="${r.id}">提交</button>`);
+}
+function submitDevPlan(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const inner = r.devMode !== '外部开发';
+  const due = $('#mDevDue').value;
+  if (!due) { toast('请选择预计完成时间'); return; }
+  if (inner) {
+    const note = ($('#mDevNote').value || '').trim();
+    if (!note) { toast('请填写开发说明'); return; }
+    r.devPlan = { due, note };
+    r.notes.devplan = `${P[r.devAssignee || r.fixerId].name} · 预计 ${due}；${note}`;
+  } else {
+    const owner = $('#mOwner').value;
+    r.extOwner = owner;
+    r.devPlan = { due, owner };
+    r.fixerId = r.ownerFixer || r.fixerId;
+    r.notes.devplan = `外部开发 · 责任人 ${P[owner].name} · 预计 ${due}`;
+  }
+  r.times.devplan = NOW_S; r.due = due + ' 18:00';
+  r.status = 'DEVELOPING'; r.updated = NOW_S;
+  closeLayer(); render();
+  toast(inner ? '开发安排已提交，进入开发实施' : `外部开发已登记，责任人 ${P[r.extOwner].name}`);
+}
+
+/* ---------- 开发交付（提交整改） ---------- */
+function sheetDeliver(r) {
+  S.sheetFiles = [];
+  openSheet('提交整改', `<div class="sform">
+      <div class="sfrow"><label>交付说明<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明交付内容、范围与验证方式"></textarea></div></div>
+      <div class="sfrow"><label>交付附件</label><div class="cf">
+        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+        <input type="file" id="pick2" multiple style="display:none"/>
+        <div class="files" id="sheetFiles"></div>
+      </div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">提交后进入测试（复测验证）</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDeliver" data-id="${r.id}">提交整改</button>`);
+}
+function submitDeliver(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const note = ($('#mNote').value || '').trim();
+  if (!note) { toast('请填写交付说明'); return; }
+  const files = (S.sheetFiles || []).slice();
+  r.rectify = { summary: note, actual: '开发交付完成，已进入测试阶段', mode: '开发交付', files };
+  r.notes.dev = note;
+  r.times.dev = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
+  closeLayer(); render();
+  toast(`已提交，进入测试阶段，已通知复测人员 ${nameOf(r.verifierId || 'cuiyiqi')}`);
 }
 
 /* ---------- 整改提交 ---------- */

@@ -43,6 +43,8 @@ const ST = {
   PENDING_ACCEPT:{label:'待接单', tone:'amber'},
   RESEARCH:{label:'需求调研分析', tone:'blue'},
   PENDING_RD:{label:'需求评审', tone:'amber'},
+  RD_ASSIGN:{label:'待开发安排', tone:'amber'},
+  DEVELOPING:{label:'开发实施', tone:'amber'},
   IN_PROGRESS:{label:'整改中', tone:'amber'},
   PENDING_VERIFY:{label:'待复测', tone:'violet'},
   REWORK:{label:'复测不通过', tone:'red'},

@@ -78,6 +78,10 @@ function taskOf(r) {
       return { node: '需求调研分析', name: '完成调研分析并提交需求评审', handler: r.fixerId, cat: 'RESEARCH' };
     case 'PENDING_RD':
       return { node: '需求评审', name: '评审需求并分配开发方式', handler: r.rdReviewerId || 'maqinghai', cat: 'PENDING_RD' };
+    case 'RD_ASSIGN':
+      return { node: '开发安排', name: r.devMode === '外部开发' ? '登记责任人并跟踪外部开发' : '填写预计完成时间与开发说明', handler: r.devMode === '外部开发' ? (r.ownerFixer || r.fixerId) : (r.devAssignee || r.fixerId), cat: 'RD_ASSIGN' };
+    case 'DEVELOPING':
+      return { node: '开发实施', name: r.devMode === '外部开发' ? '跟踪开发进度并提交交付说明' : '推进开发并提交交付说明', handler: r.devMode === '外部开发' ? (r.ownerFixer || r.fixerId) : (r.devAssignee || r.fixerId), cat: 'DEVELOPING' };
     case 'IN_PROGRESS':
       return { node: r.type === '需求' ? '开发处理' : '整改处理', name: r.type === '需求' ? '完成开发并提交结果' : '完成整改并提交结果', handler: r.fixerId, cat: 'IN_PROGRESS' };
     case 'REWORK':
@@ -117,6 +121,14 @@ function logsOf(r) {
   if (t.rdreview) {
     const bad = (n.rdreview || '').indexOf('驳回') === 0;
     L.push({ node: '需求评审', op: r.rdReviewerId || 'maqinghai', act: bad ? '评审驳回' : '评审通过', res: r.devMode || (bad ? '退回调研' : '通过'), note: n.rdreview || '', at: t.rdreview });
+  }
+  if (t.devplan) {
+    const inner = r.devMode === '内部开发';
+    L.push({ node: '开发安排', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: inner ? '提交开发安排' : '登记外部开发', res: r.devMode || '', note: n.devplan || '', at: t.devplan });
+  }
+  if (t.dev) {
+    const inner = r.devMode === '内部开发';
+    L.push({ node: '开发实施', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: '提交交付', res: '开发完成', note: n.dev || '', at: t.dev });
   }
   if (t.rectify) L.push({ node: r.type === '需求' ? '开发处理' : '整改处理', op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
   if (t.reject) L.push({ node: '复测验证', op: r.verifierId || 'cuiyiqi', act: '复测不通过', res: '退回整改', note: n.reject || '', at: t.reject });
