@@ -1,0 +1,269 @@
+/* ============ 交互 B：业务操作、抽屉表单、知识库操作 ============ */
+
+function handleDo(doName, id, val) {
+  const r = requests.find(x => x.id === id);
+  if (!r) return;
+  switch (doName) {
+    case 'review': return sheetReview(r, val || 'pass');
+    case 'assign': return sheetAssign(r);
+    case 'accept':
+      return openDialog({
+        title: '确认接单', text: `确认接受「${r.title}」的整改任务？接单后进入整改处理，计划完成时间 ${r.due ? md(r.due) : '待定'}。`,
+        okLabel: '确认接单', okAct: 'acceptOk', id: r.id,
+      });
+    case 'rectify': return sheetRectify(r);
+    case 'verify': return sheetVerify(r, val || 'pass');
+    case 'delay': return sheetDelay(r);
+    case 'withdraw':
+      return openDialog({
+        title: '撤回申请', text: '撤回后申请将终止流转，历史记录仍会保留。确认撤回？',
+        okLabel: '确认撤回', okAct: 'withdrawOk', id: r.id, danger: true,
+      });
+    case 'resubmit': return sheetResubmit(r);
+    case 'rate': return sheetRate(r);
+    case 'editDraft': return loadDraftToForm(r);
+    case 'delDraft':
+      return openDialog({ title: '删除草稿', text: '删除后不可恢复，确认删除该草稿？', okLabel: '删除', okAct: 'delDraftOk', id: r.id, danger: true });
+  }
+}
+
+/* ---------- 审核 ---------- */
+function sheetReview(r, preset) {
+  S.seg.review = preset;
+  openSheet('需求审核', `<div class="sform">
+      <div class="sfrow"><label>审核结果<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="review" data-val="pass">通过</button>
+          <button class="${preset === 'reject' ? 'on' : ''}" data-act="seg" data-group="review" data-val="reject">驳回</button>
+        </div>
+      </div></div>
+      <div class="sfrow"><label>审核意见</label><div class="cf">
+        <textarea id="mNote" rows="3" placeholder="${preset === 'reject' ? '请填写驳回原因（必填）' : '可填写实施建议（选填）'}"></textarea>
+      </div></div>
+      <div class="sfrow"><label>下一步</label><div class="cf"><div class="note">通过后自动生成责任分派任务</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitReview" data-id="${r.id}">提交审核</button>`);
+}
+function submitReview(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const res = S.seg.review, note = (($('#mNote') || {}).value || '').trim();
+  if (res === 'reject' && !note) { toast('驳回必须填写原因'); return; }
+  r.times.review = NOW_S; r.updated = NOW_S;
+  if (res === 'reject') {
+    r.notes.review = note; r.status = 'REJECTED'; r.due = null;
+    toast(`已驳回，已通知申请人 ${nameOf(r.applicant)}`);
+  } else {
+    r.notes.review = note || '需求合理，具备实施条件，同意进入责任分派';
+    r.status = 'PENDING_ASSIGN'; r.due = dueIn(48);
+    toast(`审核通过，已生成分派任务并通知 ${nameOf(r.dispatcherId || 'maqinghai')}`);
+  }
+  closeLayer(); render();
+}
+
+/* ---------- 责任分派 ---------- */
+function sheetAssign(r) {
+  openSheet('责任分派', `<div class="sform">
+      <div class="sfrow"><label>责任部门<i>*</i></label><div class="cf"><select id="mDept">${DEPTS.map(d => `<option ${r.assignDept === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>整改负责人<i>*</i></label><div class="cf"><select id="mFixer">${FIXERS.map(f => `<option value="${f}" ${r.fixerId === f ? 'selected' : ''}>${P[f].name} · ${P[f].dept}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>计划完成<i>*</i></label><div class="cf">${dateBox('mPlan', '2026-12-28', 'min="2026-12-25"')}</div></div>
+      <div class="sfrow"><label>分派说明</label><div class="cf"><textarea id="mNote" rows="2" placeholder="说明分派依据与整改要求"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitAssign" data-id="${r.id}">确认分派</button>`);
+}
+function submitAssign(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const dept = $('#mDept').value, fixer = $('#mFixer').value, plan = $('#mPlan').value, note = ($('#mNote').value || '').trim();
+  if (!plan) { toast('请选择计划完成时间'); return; }
+  r.assignDept = dept; r.fixerId = fixer; r.dispatcherId = S.identity;
+  r.notes.assign = note || `分派至${dept}，由${P[fixer].name}负责整改`;
+  r.times.assign = NOW_S; r.status = 'PENDING_ACCEPT'; r.due = plan + ' 18:00'; r.updated = NOW_S;
+  closeLayer(); render();
+  toast(`已分派至 ${P[fixer].name}，等待确认接单`);
+}
+
+/* ---------- 接单 ---------- */
+function applyAccept(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  r.times.accept = NOW_S; r.notes.accept = '已确认接单，按计划推进整改';
+  r.status = 'IN_PROGRESS'; r.updated = NOW_S;
+  closeLayer(); render(); toast('已确认接单，进入整改处理');
+}
+
+/* ---------- 整改提交 ---------- */
+function sheetRectify(r) {
+  S.sheetFiles = [];
+  openSheet('提交整改', `<div class="sform">
+      <div class="sfrow"><label>整改内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明本次整改的具体内容与范围"></textarea></div></div>
+      <div class="sfrow"><label>实际完成<i>*</i></label><div class="cf"><textarea id="mActual" rows="2" placeholder="说明实际完成效果与验证方式"></textarea></div></div>
+      <div class="sfrow"><label>完成时间</label><div class="cf">${dateBox('mDone', '2026-12-25')}</div></div>
+      <div class="sfrow"><label>整改附件</label><div class="cf">
+        <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+        <input type="file" id="pick2" multiple style="display:none"/>
+        <div class="files" id="sheetFiles"></div>
+      </div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRectify" data-id="${r.id}">提交整改</button>`);
+}
+function submitRectify(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const note = ($('#mNote').value || '').trim(), actual = ($('#mActual').value || '').trim(), done = $('#mDone').value;
+  if (!note) { toast('请填写整改内容'); return; }
+  if (!actual) { toast('请填写实际完成情况'); return; }
+  const files = S.sheetFiles.slice();
+  r.rectify = { summary: note + (files.length ? `（附件 ${files.length} 个）` : ''), actual, doneAt: done, files };
+  r.notes.rectify = note + '；实际完成：' + actual;
+  r.times.rectify = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
+  closeLayer(); render();
+  toast(`整改已提交，已通知复测人员 ${nameOf(r.verifierId || 'cuiyiqi')}`);
+}
+
+/* ---------- 复测 ---------- */
+function sheetVerify(r, preset) {
+  S.seg.verify = preset;
+  openSheet('复测验证', `<div class="sform">
+      <div class="sfrow"><label>复测结果<i>*</i></label><div class="cf">
+        <div class="seg">
+          <button class="${preset === 'pass' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="pass">通过</button>
+          <button class="${preset === 'fail' ? 'on' : ''}" data-act="seg" data-group="verify" data-val="fail">不通过</button>
+        </div>
+      </div></div>
+      <div class="sfrow"><label>验证意见</label><div class="cf"><textarea id="mNote" rows="3" placeholder="${preset === 'fail' ? '请填写不通过原因（必填）' : '可填写验收意见（选填）'}"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitVerify" data-id="${r.id}">提交复测</button>`);
+}
+function submitVerify(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const res = S.seg.verify, note = ($('#mNote').value || '').trim();
+  if (res === 'fail' && !note) { toast('复测不通过必须填写原因'); return; }
+  r.updated = NOW_S;
+  if (res === 'fail') {
+    r.times.reject = NOW_S; r.notes.reject = note; r.status = 'REWORK'; r.due = dueIn(48);
+    closeLayer(); render(); toast(`已退回整改，已通知 ${nameOf(r.fixerId)}`);
+  } else {
+    r.times.verify = NOW_S; r.times.close = NOW_S; r.notes.verify = note || '复测通过，符合需求验收标准';
+    r.status = 'COMPLETED'; r.due = null; r.completedAt = NOW_S;
+    closeLayer(); render(); toast('复测通过，申请已关闭归档');
+  }
+}
+
+/* ---------- 延期 ---------- */
+function sheetDelay(r) {
+  openSheet('申请延期', `<div class="sform">
+      <div class="sfrow"><label>延期至<i>*</i></label><div class="cf">${dateBox('mPlan', '2026-12-30', 'min="2026-12-26"')}</div></div>
+      <div class="sfrow"><label>延期原因<i>*</i></label><div class="cf"><textarea id="mNote" rows="3" placeholder="说明延期原因与补偿措施"></textarea></div></div>
+      <div class="sfrow"><label>记录</label><div class="cf"><div class="note">延期记录将写入流程记录</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDelay" data-id="${r.id}">提交延期</button>`);
+}
+function submitDelay(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const plan = $('#mPlan').value, note = ($('#mNote').value || '').trim();
+  if (!plan) { toast('请选择延期后的完成时间'); return; }
+  if (!note) { toast('请填写延期原因'); return; }
+  r.due = plan + ' 18:00'; r.updated = NOW_S;
+  r.extra = r.extra || [];
+  r.extra.push({ node: taskOf(r) ? taskOf(r).node : '整改处理', op: S.identity, act: '申请延期', res: `延期至 ${plan}`, note, at: NOW_S });
+  closeLayer(); render(); toast(`已延期至 ${plan}，并通知申请人与处理人`);
+}
+
+/* ---------- 撤回 / 删除 / 重新提交 / 评价 ---------- */
+function applyWithdraw(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  r.status = 'WITHDRAWN'; r.due = null; r.updated = NOW_S;
+  r.extra = r.extra || [];
+  r.extra.push({ node: '需求提交', op: r.applicant, act: '撤回申请', res: '已撤回', note: '申请人主动撤回，申请终止流转', at: NOW_S });
+  closeLayer(); render(); toast('申请已撤回');
+}
+function applyDelDraft(id) {
+  const i = requests.findIndex(x => x.id === id);
+  if (i >= 0) requests.splice(i, 1);
+  closeLayer();
+  S.screen = 'module'; S.tab = 'mine';
+  render(); toast('草稿已删除');
+}
+function sheetResubmit(r) {
+  openSheet('修改后重新提交', `<div class="sform">
+      <div class="sfrow"><label>申请标题<i>*</i></label><div class="cf"><input type="text" id="mTitle" value="${esc(r.title)}" maxlength="40"/></div></div>
+      <div class="sfrow"><label>需求描述<i>*</i></label><div class="cf"><textarea id="mNote" rows="4">${esc(r.desc)}</textarea></div></div>
+      <div class="sfrow"><label>驳回意见</label><div class="cf"><div class="note red" style="line-height:1.6;text-align:left">${esc(r.notes.review || '—')}</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitResubmit" data-id="${r.id}">重新提交</button>`);
+}
+function submitResubmit(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const title = ($('#mTitle').value || '').trim(), desc = ($('#mNote').value || '').trim();
+  if (!title || !desc) { toast('标题与描述不能为空'); return; }
+  r.title = title; r.desc = desc;
+  r.status = 'PENDING_REVIEW'; r.reviewerId = r.reviewerId || 'guolili';
+  r.times = { submit: NOW_S }; r.notes = { submit: '按驳回意见修改后重新提交' };
+  r.extra = r.extra || [];
+  r.extra.push({ node: '需求提交', op: r.applicant, act: '重新提交', res: '已提交', note: '已按驳回意见修改', at: NOW_S });
+  r.due = dueIn(48); r.updated = NOW_S;
+  closeLayer(); render(); toast('已重新提交，等待审核');
+}
+function sheetRate(r) {
+  S.rateStars = 5;
+  openSheet('评价服务', `<div class="sform">
+      <div class="sfrow"><label>服务评分</label><div class="cf">
+        <div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="on" data-act="star" data-val="${n}">★</button>`).join('')}</div>
+      </div></div>
+      <div class="sfrow"><label>评价内容</label><div class="cf"><textarea id="mNote" rows="3" placeholder="可填写服务体验与改进建议"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitRate" data-id="${r.id}">提交评价</button>`);
+}
+function submitRate(id) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  const stars = S.rateStars || 5, note = ($('#mNote').value || '').trim();
+  r.rating = { stars, comment: note };
+  r.extra = r.extra || [];
+  r.extra.push({ node: '服务评价', op: r.applicant, act: '评价服务', res: `${stars} 星`, note: note || '服务满意', at: NOW_S });
+  r.updated = NOW_S;
+  closeLayer(); render(); toast('评价已提交，感谢反馈');
+}
+
+/* ---------- 附件（抽屉内） ---------- */
+function paintSheetFiles() {
+  const box = $('#sheetFiles');
+  if (!box) return;
+  box.innerHTML = S.sheetFiles.map((x, i) => `<div class="file">
+    ${ic('file')}<span>${esc(x.name)}</span><em>${x.size}</em>
+    <button class="rm" data-act="rmSheetFile" data-i="${i}">${ic('x')}</button>
+  </div>`).join('');
+}
+
+/* ---------- 知识库 ---------- */
+function openSuggestSheet(id) {
+  const k = knowledge.find(x => x.id === id);
+  openSheet('反馈建议', `<div class="sform">
+      <div class="sfrow"><label>反馈内容</label><div class="cf"><textarea id="mNote" rows="4" placeholder="指出内容不准确、步骤缺失或需要补充的说明"></textarea></div></div>
+      <div class="sfrow"><label>处理人</label><div class="cf"><div class="note">知识管理员 马庆海</div></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitSuggest" data-id="${id}">提交反馈</button>`);
+}
+function submitSuggest(id) {
+  const note = ($('#mNote').value || '').trim();
+  if (!note) { toast('请填写反馈内容'); return; }
+  closeLayer(); toast('反馈已提交，知识管理员将跟进处理');
+}
+function openPublishSheet() {
+  openSheet('发布知识', `<div class="sform">
+      <div class="sfrow"><label>标题<i>*</i></label><div class="cf"><input type="text" id="mTitle" placeholder="例如：移动端附件预览失败的处理"/></div></div>
+      <div class="sfrow"><label>分类<i>*</i></label><div class="cf"><select id="mCat">${KCATS.map(c => `<option>${c.name}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>适用系统</label><div class="cf"><select id="mSystem">${SYSTEMS.map(s => `<option>${s}</option>`).join('')}</select></div></div>
+      <div class="sfrow"><label>标签</label><div class="cf"><input type="text" id="mTags" placeholder="多个标签用逗号分隔"/></div></div>
+      <div class="sfrow"><label>正文内容<i>*</i></label><div class="cf"><textarea id="mNote" rows="4" placeholder="问题现象、原因说明与处理结论"></textarea></div></div>
+      <div class="sfrow"><label>操作步骤</label><div class="cf"><textarea id="mSteps" rows="3" placeholder="每行一个步骤"></textarea></div></div>
+    </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitPublish">发布</button>`);
+}
+function submitPublish() {
+  const title = ($('#mTitle').value || '').trim();
+  const content = ($('#mNote').value || '').trim();
+  if (!title || !content) { toast('请填写标题与正文内容'); return; }
+  const steps = ($('#mSteps').value || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const tags = ($('#mTags').value || '').split(/[,，\s]+/).filter(Boolean);
+  knowledge.unshift({
+    id: newId('k'), title, cat: $('#mCat').value, system: $('#mSystem').value,
+    tags: tags.length ? tags : ['新建知识'], views: 0, helpful: 0, updated: NOW_S,
+    publisher: S.identity, summary: content.slice(0, 50),
+    body: [content], steps: steps.length ? steps : ['暂无步骤说明'], files: [],
+  });
+  S.kb.cat = ''; S.kb.q = '';
+  closeLayer(); S.tab = 'kb'; S.screen = 'module'; render();
+  toast('知识已发布，普通用户可搜索浏览');
+}
+
+/* ---------- 初始化 ---------- */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLayer(); });
+render();
