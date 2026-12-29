@@ -140,7 +140,7 @@ function logsOf(r) {
   }
   if (t.dev) {
     const inner = r.devMode === '内部开发';
-    L.push({ node: '开发实施', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: '提交交付', res: '开发完成', note: n.dev || '', at: t.dev });
+    L.push({ node: '开发实施', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), opLabel: inner ? (r.devOwnerName || '') : '', act: '提交交付', res: '开发完成', note: n.dev || '', at: t.dev });
   }
   if (t.rectify) L.push({ node: r.type === '需求' ? '开发处理' : (t.assign ? '整改处理' : '处理'), op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
   if (t.reject) L.push({ node: '测试', op: r.verifierId || SYS_OWNER, act: '复测不通过', res: '退回整改', note: n.reject || '', at: t.reject });

@@ -73,9 +73,6 @@ document.addEventListener('click', e => {
       } else if (S.pickBack === 'bizreview') {
         S.bizDev = val;
         paintBizDev();
-      } else if (S.pickBack === 'devplan') {
-        S.devOwner = val;
-        paintDevOwner();
       } else {
         S.rdDev = val;
         const b = $('#mDevPick');
@@ -97,9 +94,6 @@ document.addEventListener('click', e => {
     }
     case 'bizDevPick':
       openPersonPick('选择开发人员', DEV_STAFF, S.bizDev, 'bizreview', el.dataset.id || S.curReqId, {});
-      return;
-    case 'devOwnerPick':
-      openPersonPick('选择责任人', DEV_STAFF, S.devOwner, 'devplan', el.dataset.id || S.curReqId, {});
       return;
     case 'rdDevPick': {
       const id = el.dataset.id || S.curReqId;

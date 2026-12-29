@@ -375,9 +375,10 @@ function sheetDevPlan(r) {
   S.sheetFiles = (r.devPlan && r.devPlan.files) || [];
   const oldDue = (r.devPlan && r.devPlan.due) || '';
   S.curReqId = r.id;
-  S.devOwner = r.devAssignee || r.fixerId || '';
   openSheet(inner ? '开发安排' : '外部开发登记', `<div class="sform">
-      <div class="sfrow"><label>责任人<i>*</i></label><div class="cf" ${inner ? 'id="devOwnerBox"' : ''}>${inner ? '' : `<input type="text" id="mOwnerName" value="${esc(r.extOwnerName || '')}" placeholder="填写外部开发责任人及所属单位">`}</div></div>
+      <div class="sfrow"><label>责任人<i>*</i></label><div class="cf">${inner
+        ? `<input type="text" id="mDevOwnerName" value="${esc(r.devOwnerName || '')}" placeholder="填写开发责任人姓名">`
+        : `<input type="text" id="mOwnerName" value="${esc(r.extOwnerName || '')}" placeholder="填写外部开发责任人及所属单位">`}</div></div>
       <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mDevDue', oldDue, 'min="2026-12-26"')}</div></div>
       ${inner ? `<div class="sfrow"><label>开发说明<i>*</i></label><div class="cf"><textarea id="mDevNote" rows="3" placeholder="说明开发方案、范围与所需配合"></textarea></div></div>`
       : extOther
@@ -396,13 +397,7 @@ function sheetDevPlan(r) {
              <div class="files" id="sheetFiles"></div>
            </div></div>`}
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDevPlan" data-id="${r.id}">提交</button>`);
-  if (inner) paintDevOwner();
-  else paintSheetFiles();
-}
-function paintDevOwner() {
-  const box = $('#devOwnerBox'); if (!box) return;
-  const cur = S.devOwner;
-  box.innerHTML = `<button class="pick ${cur ? '' : 'ph'}" id="devOwnerPick" data-act="devOwnerPick"><span>${cur ? P[cur].name + ' · ' + P[cur].dept : '请选择'}</span>${ic('chev', 'dchev')}</button>`;
+  if (!inner) paintSheetFiles();
 }
 function submitDevPlan(id) {
   const r = requests.find(x => x.id === id); if (!r) return;
@@ -410,13 +405,13 @@ function submitDevPlan(id) {
   const due = $('#mDevDue').value;
   if (!due) { toast('请选择预计完成时间'); return; }
   if (inner) {
-    const owner = S.devOwner;
-    if (!owner) { toast('请选择责任人'); return; }
+    const ownerName = (($('#mDevOwnerName') || {}).value || '').trim();
+    if (!ownerName) { toast('请填写责任人'); return; }
     const note = ($('#mDevNote').value || '').trim();
     if (!note) { toast('请填写开发说明'); return; }
-    r.devPlan = { due, note, owner };
-    r.notes.devplan = `${P[owner].name} · 预计 ${due}；${note}`;
-    r.devAssignee = owner; r.fixerId = owner;
+    r.devPlan = { due, note, ownerName };
+    r.devOwnerName = ownerName;
+    r.notes.devplan = `责任人 ${ownerName} · 预计 ${due}；${note}`;
   } else {
     const ownerName = ($('#mOwnerName') ? $('#mOwnerName').value : '').trim();
     if (!ownerName) { toast('请填写责任人'); return; }

@@ -52,6 +52,7 @@ function viewDetail() {
     </section>` : '';
 
   const showReadonly = !isHandler && !isApplicant;
+  const devOwnerDisp = r.devOwnerName && r.status === 'DEVELOPING' && r.devMode !== '外部开发' ? esc(r.devOwnerName) : '';
   return `<div class="screen">
     <header class="appbar">
       <button class="icb" data-act="detailBack">${ic('back')}</button>
@@ -64,7 +65,7 @@ function viewDetail() {
         <div class="detail-top" style="margin-top:6px">${statusTag(r.status)}${priTag(r.priority)}<span class="no-badge">${r.no}</span></div>
         <div class="dgrid">
           <div><small>当前状态</small><b>${ST[r.status].label}</b></div>
-          <div><small>当前处理人</small><b>${t ? nameOf(t.handler) : (r.status === 'COMPLETED' ? '已归档' : '—')}</b></div>
+          <div><small>当前处理人</small><b>${devOwnerDisp || (t ? nameOf(t.handler) : (r.status === 'COMPLETED' ? '已归档' : '—'))}</b></div>
           <div><small>计划完成</small><b>${r.due ? md(r.due) : '—'}</b></div>
           <div><small>剩余时间</small><b class="${d ? (d.state === 'over' ? 'red' : d.state === 'soon' ? 'amber' : '') : ''}">${d ? d.label : '—'}</b></div>
         </div>
@@ -80,7 +81,7 @@ function viewDetail() {
             <div><small>使用终端</small><b>${esc(r.terminal || '—')}</b></div>
             <div><small>提交时间</small><b style="font-size:11.5px">${md(r.created)}</b></div>
             <div><small>期望完成</small><b style="font-size:11.5px">${esc(r.expect || '—')}</b></div>
-            <div><small>责任人</small><b>${t ? nameOf(t.handler) : (r.fixerId ? nameOf(r.fixerId) : '待分类')}</b></div>
+            <div><small>责任人</small><b>${devOwnerDisp || (t ? nameOf(t.handler) : (r.fixerId ? nameOf(r.fixerId) : '待分类'))}</b></div>
             <div><small>紧急程度</small><b>${priTag(r.priority)}</b></div>
           </div>
         </section>
@@ -110,7 +111,7 @@ function viewDetail() {
               const m = nodeMeta(r, key);
               const tag = m.state === 'done' ? (key === 'submit' ? '已提交' : '已完成') : m.state === 'current' ? '处理中' : m.state === 'fail' ? '未通过' : '待开始';
               return `<div class="tl ${m.state}">
-                <div class="tl-top"><b>${label}</b><span class="tl-tag">${tag}</span>${m.lg ? `<span class="faint" style="font-size:9.5px">${nameOf(m.lg.op)}</span>` : ''}<span class="tl-time">${m.lg ? md(m.lg.at) : ''}</span></div>
+                <div class="tl-top"><b>${label}</b><span class="tl-tag">${tag}</span>${m.lg ? `<span class="faint" style="font-size:9.5px">${m.lg.opLabel || nameOf(m.lg.op)}</span>` : ''}<span class="tl-time">${m.lg ? md(m.lg.at) : ''}</span></div>
                 ${m.lg ? '' : `<div class="tl-meta">${m.state === 'current' ? '等待处理' : '未开始'}</div>`}
                 ${m.lg && m.lg.note ? `<div class="tl-note">${esc(m.lg.note)}</div>` : ''}
               </div>`;
@@ -124,9 +125,9 @@ function viewDetail() {
           <div class="sect-h"><b>处理记录</b><span>${logsOf(r).length} 条</span></div>
           <div class="records">
             ${logsOf(r).slice().reverse().map(l => `<div class="rec">
-              <span class="ravatar" style="background:${P[l.op] ? P[l.op].color : '#8b96a8'}">${nameOf(l.op).slice(0, 1)}</span>
+              <span class="ravatar" style="background:${P[l.op] ? P[l.op].color : '#8b96a8'}">${(l.opLabel || nameOf(l.op)).slice(0, 1)}</span>
               <div class="rbody">
-                <div class="rec-top"><b>${nameOf(l.op)}</b><span>${esc(l.node)}</span><span class="faint" style="margin-left:auto">${md(l.at)}</span></div>
+                <div class="rec-top"><b>${l.opLabel || nameOf(l.op)}</b><span>${esc(l.node)}</span><span class="faint" style="margin-left:auto">${md(l.at)}</span></div>
                 <div class="rec-act">${esc(l.act)}${l.res ? `<em> · ${esc(l.res)}</em>` : ''}</div>
                 ${l.note ? `<div class="rec-note">${esc(l.note)}</div>` : ''}
               </div>
