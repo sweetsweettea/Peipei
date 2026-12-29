@@ -7,6 +7,12 @@ function handleDo(doName, id, val) {
     case 'review': return sheetReview(r, val || 'pass');
     case 'assign': return sheetAssign(r);
     case 'bizassign': return sheetBizAssign(r);
+    case 'bizaccept':
+      if (val === 'reject') return openDialog({
+        title: '拒绝接单', text: '拒绝后申请将退回郭丽丽重新分配业务负责人，确认拒绝？',
+        okLabel: '拒绝退回', okAct: 'bizRejectOk', id: r.id, danger: true,
+      });
+      return applyBizAccept(r.id, 'accept');
     case 'bizreview': return sheetBizReview(r);
     case 'progress': return sheetProgress(r);
     case 'research': return sheetResearch(r);
@@ -130,9 +136,27 @@ function submitBizAssign(id) {
   r.bizOwnerId = owner; r.fixerId = owner; r.ownerFixer = owner; r.devMode = way;
   r.notes.bizassign = note || `业务负责人 ${P[owner].name}，开发方式 ${way}`;
   r.times.bizassign = NOW_S; r.due = dueIn(72); r.updated = NOW_S;
-  r.status = way === '外部开发' ? 'RD_ASSIGN' : 'RESEARCH';
+  r.status = 'BIZ_ACCEPT';
   closeLayer(); render();
-  toast(`已分配 ${P[owner].name}，${way === '外部开发' ? '填写外部开发登记' : '填写需求调研分析'}`);
+  toast(`已分配 ${P[owner].name}，等待确认接单`);
+}
+
+/* 业务负责人确认接单 / 拒绝退回 */
+function applyBizAccept(id, res) {
+  const r = requests.find(x => x.id === id); if (!r) return;
+  r.times.bizaccept = NOW_S; r.updated = NOW_S;
+  if (res === 'reject') {
+    r.notes.bizaccept = '拒绝接单，已退回评审负责人重新分配';
+    r.status = 'BIZ_ASSIGN'; r.dispatcherId = REVIEWER_ID; r.due = dueIn(48);
+    closeLayer(); render();
+    toast(`已拒绝接单，退回 ${P[REVIEWER_ID].name} 重新分配`);
+    return;
+  }
+  r.notes.bizaccept = '已确认接单';
+  r.status = r.devMode === '外部开发' ? 'RD_ASSIGN' : 'RESEARCH';
+  r.due = dueIn(72);
+  closeLayer(); render();
+  toast(`已确认接单，${r.devMode === '外部开发' ? '进入外部开发登记' : '进入需求调研分析'}`);
 }
 
 /* ---------- 需求评审（无业务系统 · 郭丽丽） ---------- */

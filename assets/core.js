@@ -76,6 +76,8 @@ function taskOf(r) {
       return { node: '分类并接单', name: '确定申请类型并接单启动处理', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
     case 'BIZ_ASSIGN':
       return { node: '业务负责人分配', name: '指定业务负责人与开发方式', handler: r.dispatcherId || REVIEWER_ID, cat: 'BIZ_ASSIGN' };
+    case 'BIZ_ACCEPT':
+      return { node: '确认接单', name: '确认接单或拒绝退回', handler: r.bizOwnerId || SYS_OWNER, cat: 'BIZ_ACCEPT' };
     case 'BIZ_REVIEW':
       return { node: '需求评审', name: '评审调研内容并确认开发安排', handler: r.rdReviewerId || REVIEWER_ID, cat: 'BIZ_REVIEW' };
     case 'RESEARCH':
@@ -123,6 +125,10 @@ function logsOf(r) {
   }
   if (t.assign) L.push({ node: '分类并接单', op: r.dispatcherId || 'maqinghai', act: '分类并接单', res: `${r.type || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
   if (t.bizassign) L.push({ node: '业务负责人分配', op: r.dispatcherId || REVIEWER_ID, act: '分配业务负责人', res: `${nameOf(r.bizOwnerId)} · ${r.devMode || ''}`, note: n.bizassign || '', at: t.bizassign });
+  if (t.bizaccept) {
+    const bad = (n.bizaccept || '').indexOf('拒绝') === 0;
+    L.push({ node: '确认接单', op: r.bizOwnerId, act: bad ? '拒绝退回' : '确认接单', res: bad ? '退回重新分配' : '已接单', note: n.bizaccept || '', at: t.bizaccept });
+  }
   if (t.research) L.push({ node: '需求调研分析', op: r.fixerId, act: '提交需求评审', res: '待评审', note: n.research || '', at: t.research });
   if (t.rdreview) {
     const bad = (n.rdreview || '').indexOf('驳回') === 0;

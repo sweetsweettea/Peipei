@@ -80,14 +80,14 @@ function mineFiltered() {
   const q = (S.mine.q || '').trim().toLowerCase();
   if (q) L = L.filter(r => [r.title, r.no, r.type].join(' ').toLowerCase().includes(q));
   if (S.mine.stat === 'review') L = L.filter(r => r.status === 'PENDING_REVIEW');
-  if (S.mine.stat === 'doing') L = L.filter(r => ['PENDING_ASSIGN', 'BIZ_ASSIGN', 'RESEARCH', 'BIZ_REVIEW', 'PENDING_RD', 'RD_ASSIGN', 'DEVELOPING', 'IN_PROGRESS', 'REWORK', 'PENDING_VERIFY'].includes(r.status));
+  if (S.mine.stat === 'doing') L = L.filter(r => ['PENDING_ASSIGN', 'BIZ_ASSIGN', 'BIZ_ACCEPT', 'RESEARCH', 'BIZ_REVIEW', 'PENDING_RD', 'RD_ASSIGN', 'DEVELOPING', 'IN_PROGRESS', 'REWORK', 'PENDING_VERIFY'].includes(r.status));
   if (S.mine.stat === 'done') L = L.filter(r => r.status === 'COMPLETED');
   return L.sort((a, b) => dt(b.updated) - dt(a.updated));
 }
 
 function viewMine() {
   const base = mineBase();
-  const doing = base.filter(r => ['PENDING_ASSIGN', 'BIZ_ASSIGN', 'RESEARCH', 'BIZ_REVIEW', 'PENDING_RD', 'RD_ASSIGN', 'DEVELOPING', 'IN_PROGRESS', 'REWORK', 'PENDING_VERIFY'].includes(r.status)).length;
+  const doing = base.filter(r => ['PENDING_ASSIGN', 'BIZ_ASSIGN', 'BIZ_ACCEPT', 'RESEARCH', 'BIZ_REVIEW', 'PENDING_RD', 'RD_ASSIGN', 'DEVELOPING', 'IN_PROGRESS', 'REWORK', 'PENDING_VERIFY'].includes(r.status)).length;
   return `<div class="stats4">
       <button class="stat sm ${S.mine.stat === '' ? 'on' : ''}" data-act="mstat" data-val=""><b>${base.length}</b><span>全部申请</span></button>
       <button class="stat sm ${S.mine.stat === 'review' ? 'on' : ''}" data-act="mstat" data-val="review"><b class="amber">${base.filter(r => r.status === 'PENDING_REVIEW').length}</b><span>待审核</span></button>

@@ -206,6 +206,7 @@ document.addEventListener('click', e => {
     case 'submitReview': submitReview(id); return;
     case 'submitAssign': submitAssign(id); return;
     case 'submitBizAssign': submitBizAssign(id); return;
+    case 'bizRejectOk': applyBizAccept(id, 'reject'); return;
     case 'submitBizReview': submitBizReview(id); return;
     case 'submitProgress': submitProgress(id); return;
     case 'submitDevPlan': submitDevPlan(id); return;

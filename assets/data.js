@@ -52,6 +52,7 @@ const ST = {
   REJECTED:{label:'审核驳回', tone:'red'},
   PENDING_ASSIGN:{label:'待分类并接单', tone:'violet'},
   BIZ_ASSIGN:{label:'待分配业务负责人', tone:'violet'},
+  BIZ_ACCEPT:{label:'待业务负责人接单', tone:'blue'},
   BIZ_REVIEW:{label:'待需求评审', tone:'amber'},
   RESEARCH:{label:'需求调研分析', tone:'blue'},
   PENDING_RD:{label:'需求评审', tone:'amber'},
