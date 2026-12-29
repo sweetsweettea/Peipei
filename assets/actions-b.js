@@ -588,9 +588,10 @@ function submitRectify(id) {
 /* ---------- 复测 ---------- */
 function sheetVerify(r, preset) {
   S.seg.verify = preset;
-  const isIssue = r.type === '问题';
-  S.closeAfterVerify = isIssue;
-  const btnText = isIssue && preset === 'pass' ? '关闭并生成知识卡' : '提交复测';
+  const cardMode = r.type === '问题' && r.system !== '其他';
+  S.closeAfterVerify = cardMode;
+  S.verifyPassLabel = cardMode ? '关闭并生成知识卡' : '关闭归档';
+  const btnText = preset === 'pass' ? S.verifyPassLabel : '提交复测';
   openSheet('复测验证', `<div class="sform">
       <div class="sfrow"><label>复测结果<i>*</i></label><div class="cf">
         <div class="seg">
