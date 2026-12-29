@@ -74,6 +74,10 @@ function taskOf(r) {
       return { node: '初审', name: '完成申请初审', handler: factoryOwnerOf(r), cat: 'PENDING_REVIEW' };
     case 'PENDING_ASSIGN':
       return { node: '分类并接单', name: '确定申请类型并接单启动处理', handler: r.dispatcherId || 'maqinghai', cat: 'PENDING_ASSIGN' };
+    case 'BIZ_ASSIGN':
+      return { node: '业务负责人分配', name: '指定业务负责人与开发方式', handler: r.dispatcherId || REVIEWER_ID, cat: 'BIZ_ASSIGN' };
+    case 'BIZ_REVIEW':
+      return { node: '需求评审', name: '评审调研内容并确认开发安排', handler: r.rdReviewerId || REVIEWER_ID, cat: 'BIZ_REVIEW' };
     case 'RESEARCH':
       return { node: '需求调研分析', name: '完成调研分析并提交需求评审', handler: r.fixerId, cat: 'RESEARCH' };
     case 'PENDING_RD':
@@ -118,6 +122,7 @@ function logsOf(r) {
     L.push({ node: '初审', op: r.reviewerId || factoryOwnerOf(r), act: bad ? '审核驳回' : '审核通过', res: bad ? '驳回' : '通过', note: n.review || '', at: t.review });
   }
   if (t.assign) L.push({ node: '分类并接单', op: r.dispatcherId || 'maqinghai', act: '分类并接单', res: `${r.type || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
+  if (t.bizassign) L.push({ node: '业务负责人分配', op: r.dispatcherId || REVIEWER_ID, act: '分配业务负责人', res: `${nameOf(r.bizOwnerId)} · ${r.devMode || ''}`, note: n.bizassign || '', at: t.bizassign });
   if (t.research) L.push({ node: '需求调研分析', op: r.fixerId, act: '提交需求评审', res: '待评审', note: n.research || '', at: t.research });
   if (t.rdreview) {
     const bad = (n.rdreview || '').indexOf('驳回') === 0;

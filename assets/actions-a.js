@@ -67,6 +67,12 @@ document.addEventListener('click', e => {
       if (S.pickBack === 'rectify') {
         S.procHandler = val;
         paintProcHandlers(S.rectifyMode);
+      } else if (S.pickBack === 'bizassign') {
+        S.bizOwner = val;
+        paintBizOwner();
+      } else if (S.pickBack === 'bizreview') {
+        S.bizDev = val;
+        paintBizDev();
       } else {
         S.rdDev = val;
         const b = $('#mDevPick');
@@ -77,6 +83,18 @@ document.addEventListener('click', e => {
       }
       return;
     }
+    case 'bizOwnerPick':
+      openPersonPick('选择业务负责人', BIZ_OWNERS, S.bizOwner, 'bizassign', el.dataset.id || S.curReqId, {});
+      return;
+    case 'bizWay': {
+      S.bizWay = val;
+      $$('#bizWaySeg button').forEach(b => b.classList.toggle('on', b.dataset.val === val));
+      paintBizNext();
+      return;
+    }
+    case 'bizDevPick':
+      openPersonPick('选择开发人员', DEV_STAFF, S.bizDev, 'bizreview', el.dataset.id || S.curReqId, {});
+      return;
     case 'rdDevPick': {
       const id = el.dataset.id || S.curReqId;
       openPersonPick('选择开发人员', DEV_STAFF, S.rdDev, 'rd', id, {
@@ -163,6 +181,11 @@ document.addEventListener('click', e => {
         if ($('#rdInner')) $('#rdInner').style.display = inner ? 'flex' : 'none';
         if ($('#rdOuter')) $('#rdOuter').style.display = inner ? 'none' : 'flex';
       }
+      if (el.dataset.group === 'bizreview') {
+        if ($('#bizDevRow')) $('#bizDevRow').style.display = val === 'pass' ? 'flex' : 'none';
+        const n = $('#bizRevNext');
+        if (n) n.textContent = val === 'pass' ? '通过后进入开发流程，由业务负责人完成测试' : '不通过后由业务负责人重新填写';
+      }
       return;
     }
     case 'rectifyMode': {
@@ -182,6 +205,9 @@ document.addEventListener('click', e => {
     case 'closeLayer': closeLayer(); return;
     case 'submitReview': submitReview(id); return;
     case 'submitAssign': submitAssign(id); return;
+    case 'submitBizAssign': submitBizAssign(id); return;
+    case 'submitBizReview': submitBizReview(id); return;
+    case 'submitProgress': submitProgress(id); return;
     case 'submitDevPlan': submitDevPlan(id); return;
     case 'submitDeliver': submitDeliver(id); return;
     case 'submitResearch': submitResearch(id); return;

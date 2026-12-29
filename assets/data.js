@@ -9,6 +9,7 @@ const P = {
   maqinghai:{name:'马庆海', dept:'信息化管理部', roles:['业务系统负责人','知识管理员','复测人员'], color:'#0f9b8e'},
   zhangpeng:{name:'张鹏', dept:'信息企管中心', roles:['提报人'], color:'#5b6b85'},
   liulei:{name:'刘磊', dept:'仓储部', roles:['提报人'], color:'#5b6b85'},
+  cuiyiqi:{name:'崔亦琦', dept:'信息化管理部', roles:['业务负责人'], color:'#c47b0a'},
   daichuanliang:{name:'戴传良', dept:'应用开发组', roles:['开发人员'], color:'#3b82c4'},
   caoshu:{name:'曹树', dept:'数据开发组', roles:['开发人员'], color:'#7c5ce0'},
   linhao:{name:'林浩', dept:'新沙信息化', roles:['厂信息化负责人'], color:'#0f9b8e'},
@@ -20,12 +21,14 @@ const FACTORY_OF = {
   zhangwei:'中融新大', guolili:'中融新大', maqinghai:'中融新大',
   zhangpeng:'新沙', liulei:'新沙',
   daichuanliang:'中融新大', caoshu:'新沙', linhao:'新沙', gaoyuan:'冶金', zhoumin:'中融新大',
+  cuiyiqi:'中融新大',
 };
 const FCFG = { '新沙':'linhao', '冶金':'gaoyuan', '中融新大':'zhoumin' };
 const REVIEWER_ID = 'guolili';   // 需求评审负责人
 const SYS_OWNER = 'maqinghai';   // 业务系统负责人
+const BIZ_OWNERS = ['maqinghai','cuiyiqi']; // 业务负责人（与马庆海职能相同）
 /* 可切换的演示身份 */
-const IDENTITIES = ['zhangwei','guolili','maqinghai','daichuanliang','caoshu','linhao','gaoyuan','zhoumin'];
+const IDENTITIES = ['zhangwei','guolili','maqinghai','cuiyiqi','daichuanliang','caoshu','linhao','gaoyuan','zhoumin'];
 
 /* 申请类型字典 */
 const TYPES = {
@@ -36,7 +39,7 @@ const TYPES = {
   '权限申请':{ic:'shield', desc:'账号、菜单、数据权限'},
   '其他需求':{ic:'folder', desc:'其他信息化事项'},
 };
-const SYSTEMS = ['企业门户','移动审批','中融云App','生产管理系统','物流看板','数据中台','合同管理','SRM采购','统一权限平台','经营分析平台','WMS仓储','安全管理','调研问卷'];
+const SYSTEMS = ['企业门户','移动审批','中融云App','生产管理系统','物流看板','数据中台','合同管理','SRM采购','统一权限平台','经营分析平台','WMS仓储','安全管理','调研问卷','其他'];
 const DEPTS = ['信息化管理部','系统运维组','数据开发组','应用开发组','网络与安全组'];
 const FIXERS = ['maqinghai'];
 const DEV_STAFF = ['daichuanliang','caoshu'];
@@ -48,6 +51,8 @@ const ST = {
   PENDING_REVIEW:{label:'待审核', tone:'blue'},
   REJECTED:{label:'审核驳回', tone:'red'},
   PENDING_ASSIGN:{label:'待分类并接单', tone:'violet'},
+  BIZ_ASSIGN:{label:'待分配业务负责人', tone:'violet'},
+  BIZ_REVIEW:{label:'待需求评审', tone:'amber'},
   RESEARCH:{label:'需求调研分析', tone:'blue'},
   PENDING_RD:{label:'需求评审', tone:'amber'},
   RD_ASSIGN:{label:'待开发安排', tone:'amber'},

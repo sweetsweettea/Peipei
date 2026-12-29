@@ -114,6 +114,7 @@ function viewNew() {
         </div>
       </div>
       <p class="tip">紧急程度仅用于任务优先级排序，不直接决定审批权限。</p>
+      ${f.system === '其他' ? '<p class="tip">已选择「其他」：默认无业务系统，初审后由评审负责人分配业务负责人。</p>' : ''}
     </div>
 
     <div class="fsec">
