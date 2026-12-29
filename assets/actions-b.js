@@ -94,6 +94,8 @@ function submitAssign(id) {
   const fixer = SYS_OWNER;
   r.type = type; r.fixerId = fixer; r.ownerFixer = fixer;
   r.assignDept = r.assignDept || P[fixer].dept; r.dispatcherId = S.identity;
+  r.assignBy = S.identity;
+  r.assignRes = `${type} · ${P[fixer].name}`;
   r.notes.assign = note || `分类为${type}，由${P[fixer].name}接单处理`;
   r.times.assign = NOW_S; r.due = dueIn(72); r.updated = NOW_S;
   r.status = type === '需求' ? 'RESEARCH' : 'IN_PROGRESS';
@@ -257,7 +259,7 @@ function submitResearch(id) {
   if (!situation) { toast('请填写调研情况'); return; }
   if (!conclusion) { toast('请填写分析结论'); return; }
   if (!list) { toast('请填写需求清单'); return; }
-  r.research = { situation, conclusion, list, files: (S.sheetFiles || []).slice() };
+  r.research = { situation, conclusion, list, by: S.identity, files: (S.sheetFiles || []).slice() };
   r.notes.research = conclusion;
   r.rdReviewerId = REVIEWER_ID;
   r.times.research = NOW_S; r.status = r.system === '其他' ? 'BIZ_REVIEW' : 'PENDING_RD'; r.due = dueIn(48); r.updated = NOW_S;
@@ -409,7 +411,7 @@ function submitDevPlan(id) {
     if (!ownerName) { toast('请填写责任人'); return; }
     const note = ($('#mDevNote').value || '').trim();
     if (!note) { toast('请填写开发说明'); return; }
-    r.devPlan = { due, note, ownerName };
+    r.devPlan = { due, note, ownerName, by: S.identity };
     r.devOwnerName = ownerName;
     r.notes.devplan = `责任人 ${ownerName} · 预计 ${due}；${note}`;
   } else {
@@ -491,6 +493,7 @@ function submitDeliver(id) {
     return;
   }
   r.rectify = { summary: prev + '交付：' + note, actual: '交付完成，已进入测试阶段', mode: '开发交付', files };
+  r.deliverBy = S.identity;
   if (r.system === '其他') r.verifierId = r.bizOwnerId || S.identity;
   r.times.dev = NOW_S; r.status = 'PENDING_VERIFY'; r.due = dueIn(48); r.updated = NOW_S;
   closeLayer(); render();

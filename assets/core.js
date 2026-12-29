@@ -123,24 +123,24 @@ function logsOf(r) {
     const bad = r.status === 'REJECTED';
     L.push({ node: '初审', op: r.reviewerId || factoryOwnerOf(r), act: bad ? '审核驳回' : '审核通过', res: bad ? '驳回' : '通过', note: n.review || '', at: t.review });
   }
-  if (t.assign) L.push({ node: '分类并接单', op: r.dispatcherId || 'maqinghai', act: '分类并接单', res: `${r.type || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
+  if (t.assign) L.push({ node: '分类并接单', op: r.assignBy || r.dispatcherId || 'maqinghai', act: '分类并接单', res: r.assignRes || `${r.type || ''} · ${nameOf(r.fixerId)}`, note: n.assign || '', at: t.assign });
   if (t.bizassign) L.push({ node: '业务负责人分配', op: r.dispatcherId || REVIEWER_ID, act: '分配业务负责人', res: `${nameOf(r.bizOwnerId)} · ${r.devMode || ''}`, note: n.bizassign || '', at: t.bizassign });
   if (t.bizaccept) {
     const bad = (n.bizaccept || '').indexOf('拒绝') === 0;
     L.push({ node: '确认接单', op: r.bizOwnerId, act: bad ? '拒绝退回' : '确认接单', res: bad ? '退回重新分配' : '已接单', note: n.bizaccept || '', at: t.bizaccept });
   }
-  if (t.research) L.push({ node: '需求调研分析', op: r.fixerId, act: '提交需求评审', res: '待评审', note: n.research || '', at: t.research });
+  if (t.research) L.push({ node: '需求调研分析', op: (r.research && r.research.by) || r.fixerId, act: '提交需求评审', res: '待评审', note: n.research || '', at: t.research });
   if (t.rdreview) {
     const bad = (n.rdreview || '').indexOf('驳回') === 0;
     L.push({ node: '需求评审', op: r.rdReviewerId || REVIEWER_ID, act: bad ? '评审驳回' : '评审通过', res: r.devMode || (bad ? '退回调研' : '通过'), note: n.rdreview || '', at: t.rdreview });
   }
   if (t.devplan) {
     const inner = r.devMode === '内部开发';
-    L.push({ node: r.devMode === '外部开发' ? '外部开发登记' : '开发安排', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), act: inner ? '提交开发安排' : '登记外部开发', res: r.devMode || '', note: n.devplan || '', at: t.devplan });
+    L.push({ node: r.devMode === '外部开发' ? '外部开发登记' : '开发安排', op: (r.devPlan && r.devPlan.by) || (inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId)), act: inner ? '提交开发安排' : '登记外部开发', res: r.devMode || '', note: n.devplan || '', at: t.devplan });
   }
   if (t.dev) {
     const inner = r.devMode === '内部开发';
-    L.push({ node: '开发实施', op: inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId), opLabel: inner ? (r.devOwnerName || '') : '', act: '提交交付', res: '开发完成', note: n.dev || '', at: t.dev });
+    L.push({ node: '开发实施', op: r.deliverBy || (inner ? (r.devAssignee || r.fixerId) : (r.ownerFixer || r.fixerId)), opLabel: inner ? (r.devOwnerName || '') : '', act: '提交交付', res: '开发完成', note: n.dev || '', at: t.dev });
   }
   if (t.rectify) L.push({ node: r.type === '需求' ? '开发处理' : (t.assign ? '整改处理' : '处理'), op: r.fixerId, act: '提交整改', res: '待复测', note: r.rectify ? r.rectify.summary : (n.rectify || ''), at: t.rectify });
   if (t.reject) L.push({ node: '测试', op: r.verifierId || SYS_OWNER, act: '复测不通过', res: '退回整改', note: n.reject || '', at: t.reject });
