@@ -43,13 +43,15 @@ document.addEventListener('click', e => {
       S.new.priority = val; render(); return;
     case 'pickSystem': openPickSheet('选择所属系统', 'system', SYSTEMS); return;
     case 'pickType': openPickSheet('选择申请类型', 'rtype', ['问题', '需求']); return;
-    case 'pickTerminal': openPickSheet('选择使用终端', 'terminal', ['PC端', '移动端']); return;
+    case 'pickTerminal': openTerminalPick(); return;
     case 'setPick': {
       const field = el.dataset.field;
       S.new[field] = val;
       if (S.new.err) delete S.new.err[field];
       closeLayer(); render(); return;
     }
+    case 'toggleTerminal': toggleTerminal(val); return;
+    case 'confirmTerminal': confirmTerminal(); return;
     case 'procHandlerPick': {
       const id = el.dataset.id || S.curReqId;
       openPersonPick('选择处理人', DEV_STAFF, S.procHandler, 'rectify', id, {
@@ -275,6 +277,34 @@ function openPickSheet(title, field, options) {
         <span>${esc(o)}</span>${cur === o ? ic('check') : ''}
       </button>`).join('')}
     </div>`, `<button class="btn" data-act="closeLayer">关闭</button>`);
+}
+
+/* ---------- 使用终端（可多选） ---------- */
+function paintTermOpts() {
+  const box = $('#termOpts'); if (!box) return;
+  const opts = ['PC端', '移动端'];
+  box.innerHTML = opts.map(o => `<button class="osys ${S.termPick.includes(o) ? 'on' : ''}" data-act="toggleTerminal" data-val="${esc(o)}">
+        <span>${esc(o)}</span>${S.termPick.includes(o) ? ic('check') : ''}
+      </button>`).join('');
+}
+function openTerminalPick() {
+  const opts = ['PC端', '移动端'];
+  S.termPick = (S.new.terminal || '').split('、').filter(o => opts.includes(o));
+  openSheet('选择使用终端', `<div class="osys-list" id="termOpts"></div>`, `<button class="btn" data-act="closeLayer">关闭</button><button class="btn btn-primary" data-act="confirmTerminal">确定</button>`);
+  paintTermOpts();
+}
+function toggleTerminal(val) {
+  S.termPick = S.termPick || [];
+  const i = S.termPick.indexOf(val);
+  if (i < 0) S.termPick.push(val); else S.termPick.splice(i, 1);
+  paintTermOpts();
+}
+function confirmTerminal() {
+  if (!(S.termPick || []).length) { toast('请选择使用终端'); return; }
+  S.new.terminal = S.termPick.join('、');
+  if (S.new.err) S.new.err.terminal = 0;
+  S.termPick = null;
+  closeLayer(); render();
 }
 
 /* ---------- 身份切换 ---------- */
