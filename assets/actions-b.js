@@ -141,17 +141,7 @@ function sheetBizReview(r) {
   S.seg.bizreview = 'pass';
   S.bizDev = r.devAssignee || '';
   const inner = r.devMode !== '外部开发';
-  const info = inner
-    ? `<div class="sfrow"><label>调研情况</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc((r.research && r.research.situation) || '—')}</div></div></div>
-       <div class="sfrow"><label>分析结论</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc((r.research && r.research.conclusion) || '—')}</div></div></div>
-       <div class="sfrow"><label>需求清单</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc((r.research && r.research.list) || '—')}</div></div></div>`
-    : `<div class="sfrow"><label>责任人</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc(r.extOwnerName || '—')}</div></div></div>
-       <div class="sfrow"><label>预计完成</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc((r.devPlan && r.devPlan.due) || '—')}</div></div></div>
-       <div class="sfrow"><label>跟踪说明</label><div class="cf"><div class="note" style="line-height:1.6;color:#5a6577">${esc((r.devPlan && r.devPlan.track) || '—')}</div></div></div>`;
-  const oldDue = (r.devPlan && r.devPlan.due) || (r.due ? String(r.due).slice(0, 10) : '');
   openSheet('需求评审', `<div class="sform">
-      ${info}
-      <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mBizDue', oldDue, 'min="2026-12-26"')}</div></div>
       <div class="sfrow"><label>评审结果<i>*</i></label><div class="cf">
         <div class="seg" id="bizResSeg">
           <button class="on" data-act="seg" data-group="bizreview" data-val="pass">通过</button>
@@ -181,21 +171,18 @@ function submitBizReview(id) {
     closeLayer(); render(); toast('已驳回，退回业务负责人重新填写');
     return;
   }
-  const due = ($('#mBizDue') || {}).value || '';
-  if (!due) { toast('请选择预计完成时间'); return; }
   if (inner) {
     if (!S.bizDev) { toast('请选择开发人员'); return; }
     r.devAssignee = S.bizDev; r.fixerId = S.bizDev;
-    r.notes.rdreview = `评审通过 · 内部开发（${P[S.bizDev].name}）· 预计 ${due}` + (note ? `；${note}` : '');
+    r.notes.rdreview = `评审通过 · 内部开发（${P[S.bizDev].name}）` + (note ? `；${note}` : '');
     r.status = 'RD_ASSIGN'; r.verifierId = r.bizOwnerId || SYS_OWNER;
     toast(`评审通过，已分配开发人员 ${P[S.bizDev].name}`);
   } else {
     r.fixerId = r.bizOwnerId || SYS_OWNER; r.verifierId = r.fixerId;
-    r.notes.rdreview = `评审通过 · 外部开发，由业务负责人跟踪 · 预计 ${due}` + (note ? `；${note}` : '');
+    r.notes.rdreview = '评审通过 · 外部开发，由业务负责人跟踪进度' + (note ? `；${note}` : '');
     r.status = 'DEVELOPING';
     toast(`评审通过，由 ${nameOf(r.fixerId)} 跟踪外部开发进度`);
   }
-  r.due = due + ' 18:00';
   closeLayer(); render();
 }
 
