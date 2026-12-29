@@ -346,18 +346,29 @@ function exportReqSheet(id) {
 /* ---------- 开发安排 ---------- */
 function sheetDevPlan(r) {
   const inner = r.devMode !== '外部开发';
+  const extOther = r.system === '其他';
+  const rs = r.research || {};
   S.sheetFiles = (r.devPlan && r.devPlan.files) || [];
   const oldDue = (r.devPlan && r.devPlan.due) || '';
   openSheet(inner ? '开发安排' : '外部开发登记', `<div class="sform">
       ${inner ? '' : `<div class="sfrow"><label>责任人<i>*</i></label><div class="cf"><input type="text" id="mOwnerName" value="${esc(r.extOwnerName || '')}" placeholder="填写外部开发责任人及所属单位"></div></div>`}
       <div class="sfrow"><label>预计完成时间<i>*</i></label><div class="cf">${dateBox('mDevDue', oldDue, 'min="2026-12-26"')}</div></div>
       ${inner ? `<div class="sfrow"><label>开发说明<i>*</i></label><div class="cf"><textarea id="mDevNote" rows="3" placeholder="说明开发方案、范围与所需配合"></textarea></div></div>`
-      : `<div class="sfrow"><label>跟踪说明</label><div class="cf"><textarea id="mTrack" rows="3" placeholder="说明外部开发跟踪方式与进度计划（选填）">${esc((r.devPlan && r.devPlan.track) || '')}</textarea></div></div>
-         <div class="sfrow"><label>附件</label><div class="cf">
-           <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
-           <input type="file" id="pick2" multiple style="display:none"/>
-           <div class="files" id="sheetFiles"></div>
-         </div></div>`}
+      : extOther
+        ? `<div class="sfrow"><label>调研情况<i>*</i></label><div class="cf"><textarea id="mSituation" rows="3" placeholder="说明调研对象、现状与使用场景">${esc(rs.situation || '')}</textarea></div></div>
+           <div class="sfrow"><label>分析结论<i>*</i></label><div class="cf"><textarea id="mConclusion" rows="3" placeholder="说明可行性、范围与关键结论">${esc(rs.conclusion || '')}</textarea></div></div>
+           <div class="sfrow"><label>需求清单<i>*</i></label><div class="cf"><textarea id="mList" rows="3" placeholder="逐条列出功能点，每行一条">${esc(rs.list || '')}</textarea></div></div>
+           <div class="sfrow"><label>附件</label><div class="cf">
+             <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+             <input type="file" id="pick2" multiple style="display:none"/>
+             <div class="files" id="sheetFiles"></div>
+           </div></div>`
+        : `<div class="sfrow"><label>跟踪说明</label><div class="cf"><textarea id="mTrack" rows="3" placeholder="说明外部开发跟踪方式与进度计划（选填）">${esc((r.devPlan && r.devPlan.track) || '')}</textarea></div></div>
+           <div class="sfrow"><label>附件</label><div class="cf">
+             <button class="up-link" data-act="attach2">${ic('clip')}添加附件</button>
+             <input type="file" id="pick2" multiple style="display:none"/>
+             <div class="files" id="sheetFiles"></div>
+           </div></div>`}
     </div>`, `<button class="btn" data-act="closeLayer">取消</button><button class="btn btn-primary" data-act="submitDevPlan" data-id="${r.id}">提交</button>`);
   if (!inner) paintSheetFiles();
 }
@@ -375,11 +386,26 @@ function submitDevPlan(id) {
   } else {
     const ownerName = ($('#mOwnerName') ? $('#mOwnerName').value : '').trim();
     if (!ownerName) { toast('请填写责任人'); return; }
-    const track = ($('#mTrack') ? $('#mTrack').value : '').trim() || ($('#mDevNote') ? $('#mDevNote').value : '').trim();
+    const files = (S.sheetFiles || []).slice();
     r.extOwnerName = ownerName;
-    r.devPlan = { due, ownerName, track, files: (S.sheetFiles || []).slice() };
-    r.fixerId = r.ownerFixer || SYS_OWNER;
-    r.notes.devplan = `外部开发 · 责任人 ${ownerName} · 预计 ${due}` + (track ? `；${track}` : '');
+    if (r.system === '其他') {
+      const situation = (($('#mSituation') || {}).value || '').trim();
+      const conclusion = (($('#mConclusion') || {}).value || '').trim();
+      const list = (($('#mList') || {}).value || '').trim();
+      if (!situation) { toast('请填写调研情况'); return; }
+      if (!conclusion) { toast('请填写分析结论'); return; }
+      if (!list) { toast('请填写需求清单'); return; }
+      r.research = { situation, conclusion, list, files };
+      r.notes.research = conclusion;
+      r.devPlan = { due, ownerName, files };
+      r.fixerId = r.ownerFixer || SYS_OWNER;
+      r.notes.devplan = `外部开发 · 责任人 ${ownerName} · 预计 ${due}`;
+    } else {
+      const track = ($('#mTrack') ? $('#mTrack').value : '').trim();
+      r.devPlan = { due, ownerName, track, files };
+      r.fixerId = r.ownerFixer || SYS_OWNER;
+      r.notes.devplan = `外部开发 · 责任人 ${ownerName} · 预计 ${due}` + (track ? `；${track}` : '');
+    }
   }
   r.times.devplan = NOW_S; r.due = due + ' 18:00';
   if (!inner && r.system === '其他') {
